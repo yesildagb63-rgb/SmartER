@@ -1,0 +1,127 @@
+
+.root-panel {
+    -fx-background-color: #f1f5f9;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 14px;
+}
+
+.header {
+    -fx-background-color: #0f172a;
+    -fx-padding: 24px 30px;
+}
+
+.brand {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2dd4bf;
+}
+
+.subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #94a3b8;
+}
+
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-padding: 20px;
+    -fx-effect: dropshadow(
+        gaussian, rgba(15, 23, 42, 0.08),
+        12, 0, 0, 3
+    );
+}
+
+.stat-title {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13px;
+}
+
+.stat-value {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2563eb;
+}
+
+.section-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.next-patient {
+    -fx-font-size: 23px;
+    -fx-font-weight: bold;
+}
+
+.button {
+    -fx-background-color: #0891b2;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px;
+    -fx-padding: 12px 18px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #0e7490;
+}
+
+.success-button {
+    -fx-background-color: #059669;
+}
+
+.success-button:hover {
+    -fx-background-color: #047857;
+}
+
+.text-field, .combo-box {
+    -fx-background-color: #f8fafc;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+    -fx-padding: 10px;
+}
+
+.text-field:focused {
+    -fx-border-color: #0891b2;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #e2e8f0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-size: 45px;
+}
+
+.table-row-cell {
+    -fx-cell-size: 48px;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #f8fafc;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #cffafe;
+}
+
+.tab-pane .tab-header-background {
+    -fx-background-color: #e2e8f0;
+}
+
+.tab {
+    -fx-padding: 8px 16px;
+}
+
+.status-bar {
+    -fx-background-color: #0f172a;
+    -fx-text-fill: #cbd5e1;
+    -fx-padding: 12px 20px;
+}

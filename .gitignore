@@ -1,0 +1,14 @@
+target/
+*.class
+.vscode/
+.idea/
+*.iml
+.env
+.env.*
+*.log
+*.sql.bak
+SmartER_DB/
+application-local.properties
+application-local.yml
+.DS_Store
+Thumbs.db
