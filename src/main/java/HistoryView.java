@@ -1,12 +1,28 @@
 
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class HistoryView extends VBox {
 
-    private final HospitalManager hospital;
+    private final ApiClient api = new ApiClient();
+
+    private final ExecutorService executor =
+        Executors.newSingleThreadExecutor(r -> {
+
+            Thread thread = new Thread(
+                r, "SmartER-Search-Worker"
+            );
+
+            thread.setDaemon(true);
+
+            return thread;
+        });
 
     private final HBox nodes = new HBox(12);
 
@@ -16,9 +32,15 @@ public class HistoryView extends VBox {
     private final Label countLabel =
         new Label("Completed Patients: 0");
 
-    public HistoryView(HospitalManager hospital) {
+    private final Label pageLabel =
+        new Label("Page 1");
 
-        this.hospital = hospital;
+    private final Button searchButton =
+        new Button("Search");
+
+    private boolean closed = false;
+
+    public HistoryView() {
 
         setPadding(new Insets(15));
         setSpacing(15);
@@ -33,8 +55,6 @@ public class HistoryView extends VBox {
 
         searchField.setPromptText("Patient ID");
 
-        Button searchButton = new Button("Search");
-
         searchButton.setOnAction(e -> {
 
             try {
@@ -43,33 +63,12 @@ public class HistoryView extends VBox {
                     searchField.getText().trim()
                 );
 
-                long start = System.nanoTime();
+                if (id <= 0) {
 
-                Patient patient = hospital.searchPatient(id);
-
-                long end = System.nanoTime();
-
-                if (patient == null) {
-
-                    result.setText("Patient not found.");
-
-                } else {
-
-                    result.setText(
-                        "Patient found!\n" +
-                        "ID: " + patient.getId() + "\n" +
-                        "Name: " + patient.getName() + "\n" +
-                        "Age: " + patient.getAge() + "\n" +
-                        "Priority: " + patient.getPriority() +
-                        "\nStatus: Completed"
-                    );
+                    throw new NumberFormatException();
                 }
 
-                result.setText(
-                    result.getText() +
-                    "\nSearch time: " +
-                    (end - start) + " ns"
-                );
+                searchPatient(id);
 
             } catch (NumberFormatException ex) {
 
@@ -79,10 +78,16 @@ public class HistoryView extends VBox {
             }
         });
 
-        searchField.setOnAction(e -> searchButton.fire());
+        searchField.setOnAction(
+            e -> searchButton.fire()
+        );
 
         HBox searchPanel = new HBox(
             10, searchField, searchButton
+        );
+
+        HBox.setHgrow(
+            searchField, Priority.ALWAYS
         );
 
         result.setWrapText(true);
@@ -96,6 +101,7 @@ public class HistoryView extends VBox {
         result.setMaxWidth(Double.MAX_VALUE);
 
         nodes.setAlignment(Pos.CENTER_LEFT);
+
         nodes.setPadding(new Insets(15));
 
         ScrollPane scroll = new ScrollPane(nodes);
@@ -109,12 +115,21 @@ public class HistoryView extends VBox {
             "Add Patient: O(1)\n" +
             "Search Patient: O(n)\n" +
             "Delete Patient: O(n)\n" +
-            "Space Complexity: O(n)"
+            "Space Complexity: O(n)\n\n" +
+            "Hash Table Search\n\n" +
+            "Average Search: O(1)\n" +
+            "Worst Case: O(n)\n\n" +
+            "Global search uses the server Hash Table.\n" +
+            "Visualization displays the current history page."
         );
+
+        complexity.setWrapText(true);
 
         getChildren().addAll(
             title,
             countLabel,
+            pageLabel,
+            new Label("Global Patient Search"),
             searchPanel,
             result,
             new Separator(),
@@ -122,33 +137,149 @@ public class HistoryView extends VBox {
             scroll,
             complexity
         );
-
-        refresh();
     }
 
-    public void refresh() {
+    private void searchPatient(int id) {
+
+        if (closed) {
+            return;
+        }
+
+        searchButton.setDisable(true);
+
+        result.setText(
+            "Searching server Hash Table..."
+        );
+
+        executor.submit(() -> {
+
+            try {
+
+                long start = System.nanoTime();
+
+                Patient patient =
+                    api.searchPatientFast(id);
+
+                double elapsed =
+                    (System.nanoTime() - start)
+                    / 1_000_000.0;
+
+                Platform.runLater(() -> {
+
+                    if (closed) {
+                        return;
+                    }
+
+                    if (patient == null) {
+
+                        result.setText(
+                            "Patient not found."
+                        );
+
+                    } else {
+
+                        result.setText(
+                            "Patient found!\n" +
+                            "ID: " + patient.getId() +
+                            "\nName: " + patient.getName() +
+                            "\nAge: " + patient.getAge() +
+                            "\nPriority: " +
+                            patient.getPriority()
+                        );
+                    }
+
+                    result.setText(
+                        result.getText() +
+                        "\nSearch method: Server Hash Table" +
+                        "\nRequest time: " +
+                        String.format("%.3f", elapsed) +
+                        " ms"
+                    );
+
+                    searchButton.setDisable(false);
+                });
+
+            } catch (RuntimeException ex) {
+
+                Platform.runLater(() -> {
+
+                    if (closed) {
+                        return;
+                    }
+
+                    result.setText(
+                        "Search failed: " +
+                        ex.getMessage()
+                    );
+
+                    searchButton.setDisable(false);
+                });
+            }
+        });
+    }
+
+    public void refresh(Patient[] patients) {
+
+        render(
+            patients,
+            patients.length,
+            0,
+            patients.length
+        );
+    }
+
+    public void refresh(ApiClient.PatientPage page) {
+
+        render(
+            page.patients(),
+            page.totalElements(),
+            page.page(),
+            page.size()
+        );
+    }
+
+    private void render(
+        Patient[] patients,
+        int total,
+        int page,
+        int pageSize
+    ) {
 
         nodes.getChildren().clear();
 
-        Patient[] patients =
-            hospital.getCompletedPatients();
-
         countLabel.setText(
-            "Completed Patients: " + patients.length
+            "Completed Patients: " + total
+        );
+
+        pageLabel.setText(
+            "History Page: " + (page + 1) +
+            " | Displayed: " + patients.length
         );
 
         if (patients.length == 0) {
 
             nodes.getChildren().add(
-                new Label("Linked List is empty.")
+                new Label(
+                    total == 0
+                    ? "Linked List is empty."
+                    : "No records on this page."
+                )
             );
 
             return;
         }
 
-        nodes.getChildren().add(new Label("HEAD ->"));
+        nodes.getChildren().add(
+            new Label(
+                page == 0
+                ? "HEAD ->"
+                : "... ->"
+            )
+        );
 
-        int count = Math.min(patients.length, 50);
+        int count = Math.min(
+            patients.length, 50
+        );
 
         for (int i = 0; i < count; i++) {
 
@@ -173,6 +304,7 @@ public class HistoryView extends VBox {
             );
 
             node.setAlignment(Pos.CENTER);
+
             node.setMinWidth(130);
 
             node.setStyle(
@@ -184,23 +316,38 @@ public class HistoryView extends VBox {
             );
 
             nodes.getChildren().addAll(
-                node,
-                new Label("->")
+                node, new Label("->")
             );
         }
 
-        if (patients.length > 50) {
+        long displayedUntil =
+            (long) page * pageSize + count;
+
+        long remaining = Math.max(
+            0, total - displayedUntil
+        );
+
+        if (remaining > 0) {
 
             nodes.getChildren().add(
                 new Label(
-                    "... " + (patients.length - 50) +
+                    "... " + remaining +
                     " more nodes -> NULL"
                 )
             );
 
         } else {
 
-            nodes.getChildren().add(new Label("NULL"));
+            nodes.getChildren().add(
+                new Label("NULL")
+            );
         }
+    }
+
+    public void shutdown() {
+
+        closed = true;
+
+        executor.shutdownNow();
     }
 }

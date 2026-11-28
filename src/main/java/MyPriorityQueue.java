@@ -9,7 +9,6 @@ public class MyPriorityQueue {
         size = 0;
     }
 
-    // Compare patient priorities
     private boolean higherPriority(Patient a, Patient b) {
 
         if (a.getPriority() != b.getPriority()) {
@@ -19,19 +18,18 @@ public class MyPriorityQueue {
         return a.getArrivalOrder() < b.getArrivalOrder();
     }
 
-    // Increase array capacity
     private void resize() {
 
-        Patient[] newHeap = new Patient[heap.length * 2];
+        Patient[] newHeap =
+            new Patient[heap.length * 2];
 
-        for (int i = 0; i < size; i++) {
-            newHeap[i] = heap[i];
-        }
+        System.arraycopy(
+            heap, 0, newHeap, 0, size
+        );
 
         heap = newHeap;
     }
 
-    // Swap two patients
     private void swap(int i, int j) {
 
         Patient temp = heap[i];
@@ -39,8 +37,13 @@ public class MyPriorityQueue {
         heap[j] = temp;
     }
 
-    // Add patient
     public void enqueue(Patient patient) {
+
+        if (patient == null) {
+            throw new IllegalArgumentException(
+                "Patient cannot be null."
+            );
+        }
 
         if (size == heap.length) {
             resize();
@@ -52,14 +55,14 @@ public class MyPriorityQueue {
         heapifyUp(size - 1);
     }
 
-    // Move patient upward
     private void heapifyUp(int index) {
 
         while (index > 0) {
 
             int parent = (index - 1) / 2;
 
-            if (higherPriority(heap[index], heap[parent])) {
+            if (higherPriority(
+                    heap[index], heap[parent])) {
 
                 swap(index, parent);
                 index = parent;
@@ -70,7 +73,6 @@ public class MyPriorityQueue {
         }
     }
 
-    // Remove highest-priority patient
     public Patient dequeue() {
 
         if (isEmpty()) {
@@ -90,7 +92,6 @@ public class MyPriorityQueue {
         return patient;
     }
 
-    // Restore heap structure
     private void heapifyDown(int index) {
 
         while (true) {
@@ -100,13 +101,15 @@ public class MyPriorityQueue {
             int smallest = index;
 
             if (left < size &&
-                higherPriority(heap[left], heap[smallest])) {
+                higherPriority(
+                    heap[left], heap[smallest])) {
 
                 smallest = left;
             }
 
             if (right < size &&
-                higherPriority(heap[right], heap[smallest])) {
+                higherPriority(
+                    heap[right], heap[smallest])) {
 
                 smallest = right;
             }
@@ -122,11 +125,7 @@ public class MyPriorityQueue {
 
     public Patient peek() {
 
-        if (isEmpty()) {
-            return null;
-        }
-
-        return heap[0];
+        return isEmpty() ? null : heap[0];
     }
 
     public int size() {
@@ -137,7 +136,6 @@ public class MyPriorityQueue {
         return size == 0;
     }
 
-    // Display internal heap structure
     public void display() {
 
         for (int i = 0; i < size; i++) {
@@ -150,31 +148,183 @@ public class MyPriorityQueue {
             );
         }
     }
+
     public Patient[] getHeapSnapshot() {
 
-    Patient[] result = new Patient[size];
-
-    for (int i = 0; i < size; i++) {
-        result[i] = heap[i];
+        return getHeapSnapshot(size);
     }
 
-    return result;
-}
+    // Limited heap visualization: O(k)
+    public Patient[] getHeapSnapshot(int limit) {
 
-public Patient[] getSortedPatients() {
+        if (limit < 0) {
+            throw new IllegalArgumentException(
+                "Invalid limit."
+            );
+        }
 
-    MyPriorityQueue copy = new MyPriorityQueue();
+        int count = Math.min(limit, size);
 
-    for (int i = 0; i < size; i++) {
-        copy.enqueue(heap[i]);
+        Patient[] result = new Patient[count];
+
+        System.arraycopy(
+            heap, 0, result, 0, count
+        );
+
+        return result;
     }
 
-    Patient[] result = new Patient[size];
+    public Patient[] getSortedPatients() {
 
-    for (int i = 0; i < size; i++) {
-        result[i] = copy.dequeue();
+        return getTopPatients(size);
     }
 
-    return result;
-}
+    // Non-destructive top-k extraction.
+    // Time: O(k log(k + 1))
+    // Extra space: O(k)
+    public Patient[] getTopPatients(int limit) {
+
+        if (limit < 0) {
+            throw new IllegalArgumentException(
+                "Invalid limit."
+            );
+        }
+
+        int count = Math.min(limit, size);
+
+        Patient[] result = new Patient[count];
+
+        if (count == 0) {
+            return result;
+        }
+
+        IndexHeap frontier =
+            new IndexHeap(count + 1);
+
+        frontier.add(0);
+
+        for (int i = 0; i < count; i++) {
+
+            int index = frontier.removeMin();
+
+            result[i] = heap[index];
+
+            if (i == count - 1) {
+                break;
+            }
+
+            long left = 2L * index + 1;
+            long right = 2L * index + 2;
+
+            if (left < size) {
+                frontier.add((int) left);
+            }
+
+            if (right < size) {
+                frontier.add((int) right);
+            }
+        }
+
+        return result;
+    }
+
+    // Custom auxiliary min heap of node indices.
+    private class IndexHeap {
+
+        private final int[] indices;
+        private int length;
+
+        IndexHeap(int capacity) {
+
+            indices = new int[capacity];
+            length = 0;
+        }
+
+        private boolean higher(int a, int b) {
+
+            return higherPriority(
+                heap[a], heap[b]
+            );
+        }
+
+        private void swapIndices(int a, int b) {
+
+            int temp = indices[a];
+
+            indices[a] = indices[b];
+            indices[b] = temp;
+        }
+
+        void add(int value) {
+
+            int current = length++;
+
+            indices[current] = value;
+
+            while (current > 0) {
+
+                int parent = (current - 1) / 2;
+
+                if (!higher(
+                        indices[current],
+                        indices[parent])) {
+
+                    break;
+                }
+
+                swapIndices(current, parent);
+
+                current = parent;
+            }
+        }
+
+        int removeMin() {
+
+            if (length == 0) {
+                throw new IllegalStateException(
+                    "Frontier is empty."
+                );
+            }
+
+            int result = indices[0];
+
+            indices[0] = indices[--length];
+
+            int current = 0;
+
+            while (true) {
+
+                int left = 2 * current + 1;
+                int right = 2 * current + 2;
+
+                int smallest = current;
+
+                if (left < length &&
+                    higher(
+                        indices[left],
+                        indices[smallest])) {
+
+                    smallest = left;
+                }
+
+                if (right < length &&
+                    higher(
+                        indices[right],
+                        indices[smallest])) {
+
+                    smallest = right;
+                }
+
+                if (smallest == current) {
+                    break;
+                }
+
+                swapIndices(current, smallest);
+
+                current = smallest;
+            }
+
+            return result;
+        }
+    }
 }
