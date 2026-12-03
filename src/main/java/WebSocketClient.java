@@ -2,69 +2,67 @@
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
-
 import java.time.Duration;
 
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-
 import java.util.function.Consumer;
 
 import tools.jackson.databind.ObjectMapper;
 
 public class WebSocketClient implements AutoCloseable {
 
-    private final String serverUrl =
-        System.getProperty(
+    private final String serverUrl = System.getProperty(
             "smarter.ws.url",
             "ws://127.0.0.1:8080/ws/patients"
-        );
+    );
 
-    private final HttpClient client =
-        HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
+    private final HttpClient httpClient =
+            HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(5))
+                    .build();
 
-    private final ObjectMapper mapper =
-        new ObjectMapper();
+    private final ObjectMapper mapper = new ObjectMapper();
 
     private final ScheduledExecutorService scheduler =
-        Executors.newSingleThreadScheduledExecutor(r -> {
+            Executors.newSingleThreadScheduledExecutor(r -> {
 
-            Thread thread = new Thread(
-                r, "SmartER-WebSocket"
-            );
+                Thread thread = new Thread(
+                        r, "SmartER-WebSocket"
+                );
 
-            thread.setDaemon(true);
+                thread.setDaemon(true);
 
-            return thread;
-        });
+                return thread;
+            });
 
     private final Runnable onUpdate;
-
     private final Consumer<String> onStatus;
 
     private volatile WebSocket socket;
 
     private volatile boolean connected = false;
-
     private volatile boolean connecting = false;
-
     private volatile boolean closed = false;
 
     private boolean started = false;
 
+    private volatile String connectionToken;
+
     public record ServerEvent(String event) {}
 
     public WebSocketClient(
-        Runnable onUpdate,
-        Consumer<String> onStatus
+            Runnable onUpdate,
+            Consumer<String> onStatus
     ) {
+
         this.onUpdate = onUpdate;
         this.onStatus = onStatus;
     }
+
+    // ================= START =================
 
     public synchronized void start() {
 
@@ -75,12 +73,51 @@ public class WebSocketClient implements AutoCloseable {
         started = true;
 
         scheduler.scheduleWithFixedDelay(
-            this::connect,
-            0,
-            3,
-            TimeUnit.SECONDS
+                this::maintainConnection,
+                0,
+                3,
+                TimeUnit.SECONDS
         );
     }
+
+    // ================= SESSION CONTROL =================
+
+    private void maintainConnection() {
+
+        if (closed) {
+            return;
+        }
+
+        try {
+
+            String token = SessionManager.getToken();
+
+            if (token == null) {
+
+                disconnect();
+
+                onStatus.accept("SESSION EXPIRED");
+
+                return;
+            }
+
+            if (connectionToken != null
+                    && !connectionToken.equals(token)) {
+
+                disconnect();
+            }
+
+            connect();
+
+        } catch (RuntimeException e) {
+
+            if (!closed) {
+                onStatus.accept("RECONNECTING...");
+            }
+        }
+    }
+
+    // ================= CONNECT =================
 
     private synchronized void connect() {
 
@@ -88,128 +125,166 @@ public class WebSocketClient implements AutoCloseable {
             return;
         }
 
+        String token = SessionManager.getToken();
+
+        if (token == null) {
+
+            onStatus.accept("SESSION EXPIRED");
+
+            return;
+        }
+
         connecting = true;
+        connectionToken = token;
 
-        onStatus.accept("CONNECTING");
+        onStatus.accept("CONNECTING...");
 
-        try {
+        httpClient.newWebSocketBuilder()
 
-            client.newWebSocketBuilder()
                 .connectTimeout(Duration.ofSeconds(5))
-                .buildAsync(
-                    URI.create(serverUrl),
-                    new Listener()
-                )
-                .whenComplete((ws, error) -> {
 
-                    synchronized (this) {
+                .header(
+                        "Authorization",
+                        "Bearer " + token
+                )
+
+                .buildAsync(
+                        URI.create(serverUrl),
+                        new SocketListener(token)
+                )
+
+                .whenComplete((webSocket, error) -> {
+
+                    synchronized (WebSocketClient.this) {
 
                         connecting = false;
 
-                        if (error != null && !closed) {
+                        if (closed
+                                || !token.equals(
+                                        SessionManager.getToken()
+                                )) {
+
+                            if (webSocket != null) {
+                                webSocket.abort();
+                            }
+
+                            return;
+                        }
+
+                        if (error != null) {
 
                             connected = false;
+                            socket = null;
 
-                            onStatus.accept(
-                                "RECONNECTING"
-                            );
+                            onStatus.accept("RECONNECTING...");
                         }
                     }
                 });
-
-        } catch (RuntimeException ex) {
-
-            connecting = false;
-            connected = false;
-
-            onStatus.accept("RECONNECTING");
-        }
     }
 
-    private class Listener
+    // ================= LISTENER =================
+
+    private class SocketListener
             implements WebSocket.Listener {
 
-        private final StringBuilder buffer =
-            new StringBuilder();
+        private final String token;
+
+        private final StringBuilder message =
+                new StringBuilder();
+
+        private SocketListener(String token) {
+            this.token = token;
+        }
 
         @Override
         public void onOpen(WebSocket webSocket) {
 
             synchronized (WebSocketClient.this) {
 
-                if (closed) {
+                if (closed
+                        || !token.equals(
+                                SessionManager.getToken()
+                        )) {
 
                     webSocket.abort();
+
                     return;
                 }
 
                 socket = webSocket;
-
                 connected = true;
-
-                onStatus.accept("LIVE");
-
-                webSocket.request(1);
+                connecting = false;
             }
+
+            onStatus.accept("LIVE");
+
+            webSocket.request(1);
         }
 
         @Override
         public CompletionStage<?> onText(
-            WebSocket webSocket,
-            CharSequence data,
-            boolean last
+                WebSocket webSocket,
+                CharSequence data,
+                boolean last
         ) {
 
-            if (closed || socket != webSocket) {
-                return null;
-            }
-
-            buffer.append(data);
-
-            if (buffer.length() > 4096) {
-
-                buffer.setLength(0);
+            if (closed
+                    || !token.equals(
+                            SessionManager.getToken()
+                    )) {
 
                 webSocket.abort();
 
-                disconnected(webSocket);
+                return null;
+            }
+
+            if (message.length() + data.length() > 4096) {
+
+                message.setLength(0);
+
+                webSocket.abort();
+
+                markDisconnected(webSocket);
 
                 return null;
             }
 
+            message.append(data);
+
             if (last) {
 
-                String message = buffer.toString();
+                String json = message.toString();
 
-                buffer.setLength(0);
+                message.setLength(0);
 
                 try {
 
-                    ServerEvent event =
-                        mapper.readValue(
-                            message,
+                    ServerEvent event = mapper.readValue(
+                            json,
                             ServerEvent.class
-                        );
+                    );
 
-                    switch (event.event()) {
+                    if (event != null
+                            && event.event() != null) {
 
-                        case "CONNECTED":
-                        case "PATIENT_REGISTERED":
-                        case "PATIENT_COMPLETED":
+                        switch (event.event()) {
 
-                            onUpdate.run();
-                            break;
+                            case "CONNECTED":
+                            case "PATIENT_REGISTERED":
+                            case "PATIENT_COMPLETED":
 
-                        default:
-                            break;
+                                onUpdate.run();
+
+                                break;
+
+                            default:
+                                break;
+                        }
                     }
 
-                } catch (RuntimeException ex) {
+                } catch (Exception ignored) {
 
-                    System.err.println(
-                        "Invalid WebSocket event: "
-                        + ex.getMessage()
-                    );
+                    // Ignore invalid server events.
                 }
             }
 
@@ -220,47 +295,90 @@ public class WebSocketClient implements AutoCloseable {
 
         @Override
         public CompletionStage<?> onClose(
-            WebSocket webSocket,
-            int statusCode,
-            String reason
+                WebSocket webSocket,
+                int statusCode,
+                String reason
         ) {
 
-            disconnected(webSocket);
+            markDisconnected(webSocket);
 
             return null;
         }
 
         @Override
         public void onError(
-            WebSocket webSocket,
-            Throwable error
+                WebSocket webSocket,
+                Throwable error
         ) {
 
-            disconnected(webSocket);
+            webSocket.abort();
+
+            markDisconnected(webSocket);
         }
     }
 
-    private synchronized void disconnected(
-        WebSocket webSocket
+    // ================= DISCONNECTION =================
+
+    private synchronized void markDisconnected(
+            WebSocket webSocket
     ) {
 
         if (socket != webSocket) {
             return;
         }
 
-        connected = false;
-
         socket = null;
+        connected = false;
+        connecting = false;
 
         if (!closed) {
 
-            onStatus.accept("RECONNECTING");
+            onStatus.accept(
+                    SessionManager.isLoggedIn()
+                            ? "RECONNECTING..."
+                            : "SESSION EXPIRED"
+            );
         }
     }
 
-    public boolean isConnected() {
-        return connected;
+    private synchronized void disconnect() {
+
+        WebSocket current = socket;
+
+        socket = null;
+        connected = false;
+        connectionToken = null;
+
+        if (current != null) {
+
+            current.sendClose(
+                    WebSocket.NORMAL_CLOSURE,
+                    "Session ended"
+            ).orTimeout(
+                    2, TimeUnit.SECONDS
+            ).exceptionally(error -> {
+
+                current.abort();
+
+                return null;
+            });
+        }
     }
+
+    // ================= STATUS =================
+
+    public boolean isConnected() {
+
+        return connected
+                && !closed
+                && SessionManager.isLoggedIn();
+    }
+
+    public boolean isConnecting() {
+        return connecting;
+    }
+
+    // ================= SHUTDOWN =================
 
     @Override
     public synchronized void close() {
@@ -271,27 +389,8 @@ public class WebSocketClient implements AutoCloseable {
 
         closed = true;
 
-        connected = false;
-
         scheduler.shutdownNow();
 
-        WebSocket current = socket;
-
-        socket = null;
-
-        if (current != null) {
-
-            current.sendClose(
-                WebSocket.NORMAL_CLOSURE,
-                "Dashboard closed"
-            ).orTimeout(
-                2, TimeUnit.SECONDS
-            ).exceptionally(error -> {
-
-                current.abort();
-
-                return null;
-            });
-        }
+        disconnect();
     }
 }

@@ -1,0 +1,11 @@
+SmartER 3.1 — eğitim amaçlı geliştirme paketi
+1. JavaFX ve Spring Boot'u durdurun. PostgreSQL açık kalsın.
+2. Mevcut src ve pom.xml dosyalarını yedekleyin. ZIP içindeki src ve pom.xml dosyalarını proje köküne kopyalayın, değiştir seçeneğini onaylayın.
+3. pgAdmin smarter_db Query Tool içinde migration_v3_1.sql dosyasını çalıştırın. Mevcut kayıtlar silinmez. Eski JWT'ler artık kabul edilmez.
+4. Önceki SMARTER_DB_PASSWORD, SMARTER_IDENTITY_SECRET ve SMARTER_JWT_SECRET ortam değişkenlerini kullanın. Anahtarları yeniden üretmeyin.
+5. mvn clean compile
+6. mvn spring-boot:run
+7. İkinci terminal: mvn javafx:run
+8. ADMIN ile giriş yapın, Admin Center sekmesini açın. Yalnızca sentetik demo kimlikleri kullanın.
+Test: doktor, hemşire, kayıt hesabı oluşturun; farklı istemcilerde giriş yapın. Doktor kayıt yapamamalı; hemşire ve kayıt personeli tedavi yapamamalı. Admin Center yalnızca ADMIN. Açık bir personel hesabını kapatın, rolünü değiştirin veya şifresini sıfırlayın: eski token sonraki API isteğinde 401 olmalı; WebSocket periyodik kontrolle kapanmalı. Audit kayıtlarını kontrol edin. Yönetici hesabı değişiklikleri engellenmeli. Mevcut hasta verileri ve veri yapısı sekmelerini kontrol edin.
+Sınırlamalar: Maven/JDK25 ortamında derleme ve canlı test yapılmadı. Audit ve iş işlemleri aynı transaction içinde değil. Personel araması mevcut sayfada yapılır. Oturum kapatma yerel; sunucu token iptali hesap değişikliklerinde uygulanır. Her API isteği ve WebSocket kontrolü DB sorgusu yapar; yüksek yük performansı ölçülmedi. Eski WebSocketTest kimlik doğrulamasız olduğu için güncel sunucuyla uyumlu değildir. TLS, rate limiting ve gerçek hasta kullanımı kapsam dışı.

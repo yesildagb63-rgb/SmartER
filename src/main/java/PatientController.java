@@ -19,6 +19,9 @@ public class PatientController {
     private final HospitalManager hospital;
     private final PatientEventHandler events;
 
+    private final AuditRepository audit = new AuditRepository();
+    private boolean admin() { var a=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication(); return a!=null && a.getAuthorities().stream().anyMatch(x->x.getAuthority().equals("ROLE_ADMIN")); }
+    private void record(String action, Patient patient) { var a=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication(); if(a!=null) { try { audit.log(Long.parseLong(a.getName()),action,(long)patient.getId(),"Patient operation",true); } catch(RuntimeException e) { System.err.println("Patient audit write failed"); } } }
     public PatientController(
         HospitalManager hospital,
         PatientEventHandler events
@@ -128,7 +131,7 @@ public class PatientController {
         return Map.of(
             "system", "SmartER",
             "status", "ONLINE",
-            "version", "2.1.0"
+            "version", "3.1.0"
         );
     }
 
@@ -302,6 +305,7 @@ public class PatientController {
                 request.priority()
             );
 
+        record("PATIENT_REGISTERED",patient);
         events.broadcastUpdate(
             "PATIENT_REGISTERED"
         );
@@ -350,6 +354,7 @@ public class PatientController {
                 );
             }
 
+            record("PATIENT_COMPLETED",patient);
             events.broadcastUpdate(
                 "PATIENT_COMPLETED"
             );
@@ -415,9 +420,7 @@ public class PatientController {
                     0, DEFAULT_PAGE_SIZE
                 ),
 
-                hospital.getHeapSnapshot(
-                    HEAP_LIMIT
-                )
+                admin() ? hospital.getHeapSnapshot(HEAP_LIMIT) : new Patient[0]
             );
         }
     }
@@ -490,9 +493,7 @@ public class PatientController {
 
                 completed,
 
-                hospital.getHeapSnapshot(
-                    HEAP_LIMIT
-                ),
+                admin() ? hospital.getHeapSnapshot(HEAP_LIMIT) : new Patient[0],
 
                 hospital.getNextPatient(),
 

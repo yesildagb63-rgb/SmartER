@@ -61,4 +61,13 @@ public class AuditRepository {
             );
         }
     }
+    public record Entry(long id, Long userId, String action, Long targetId, String details, boolean success, String createdAt) {}
+    public java.util.List<Entry> list(int page, int size) {
+        var rows = new java.util.ArrayList<Entry>();
+        try (var c = DatabaseManager.getConnection(); var s = c.prepareStatement("SELECT log_id,user_id,action,target_id,details,success,created_at FROM audit_logs ORDER BY log_id DESC LIMIT ? OFFSET ?")) {
+            s.setInt(1,size); s.setLong(2,(long)page*size);
+            try(var r=s.executeQuery()) { while(r.next()) rows.add(new Entry(r.getLong(1),r.getObject(2,Long.class),r.getString(3),r.getObject(4,Long.class),r.getString(5),r.getBoolean(6),r.getString(7))); }
+            return rows;
+        } catch(SQLException e) { throw new IllegalStateException("Audit list failed",e); }
+    }
 }

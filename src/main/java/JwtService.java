@@ -65,7 +65,7 @@ public final class JwtService {
         decoder = jwtDecoder;
     }
 
-    public String generateToken(HospitalUser user) {
+    public String generateToken(HospitalUser user, long version) {
 
         Instant now = Instant.now();
 
@@ -76,6 +76,7 @@ public final class JwtService {
             .subject(String.valueOf(user.getId()))
             .id(UUID.randomUUID().toString())
             .claim("role", user.getRole().name())
+            .claim("ver", version)
             .build();
 
         JwsHeader header = JwsHeader

@@ -27,10 +27,16 @@ public class PatientEventHandler
             return thread;
         });
 
+    private final java.util.concurrent.ScheduledExecutorService guard = Executors.newSingleThreadScheduledExecutor(r -> { Thread t=new Thread(r,"SmartER-Session-Guard"); t.setDaemon(true); return t; });
+    public PatientEventHandler() { guard.scheduleWithFixedDelay(() -> sessions.forEach((id,session) -> { if(!valid(session)) removeSession(id); }), 2, 2, java.util.concurrent.TimeUnit.SECONDS); }
+    private boolean valid(WebSocketSession session) {
+        return session.getPrincipal() instanceof org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken auth && SessionGuard.valid(auth.getToken());
+    }
     @Override
     public void afterConnectionEstablished(
             WebSocketSession session) throws Exception {
 
+        if (!valid(session)) { session.close(CloseStatus.POLICY_VIOLATION); return; }
         WebSocketSession safeSession =
             new ConcurrentWebSocketSessionDecorator(
                 session,
@@ -108,7 +114,7 @@ public class PatientEventHandler
 
                 sessions.forEach((id, session) -> {
 
-                    if (!session.isOpen()) {
+                    if (!session.isOpen() || !valid(session)) {
                         removeSession(id);
                         return;
                     }
@@ -155,6 +161,7 @@ public class PatientEventHandler
     @Override
     public void close() {
 
+        guard.shutdownNow();
         broadcaster.shutdownNow();
 
         sessions.keySet().forEach(

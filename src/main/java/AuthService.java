@@ -93,7 +93,7 @@ public class AuthService {
         HospitalUser user = record.user();
 
         String token =
-            jwtService.generateToken(user);
+            jwtService.generateToken(user, record.version());
 
         userRepository.updateLastLogin(
             user.getId()

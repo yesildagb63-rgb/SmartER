@@ -43,7 +43,11 @@ public class SecurityConfig {
 
     @Bean
     public JwtDecoder jwtDecoder(JwtService jwtService) {
-        return jwtService.getDecoder();
+        return token -> {
+            var jwt = jwtService.getDecoder().decode(token);
+            if (!SessionGuard.valid(jwt)) throw new org.springframework.security.oauth2.jwt.BadJwtException("Session invalid");
+            return jwt;
+        };
     }
 
     @Bean

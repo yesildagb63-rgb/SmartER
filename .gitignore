@@ -12,3 +12,7 @@ application-local.properties
 application-local.yml
 .DS_Store
 Thumbs.db
+
+*.zip
+server-error.txt
+SmartER_DB_Credential.txt
