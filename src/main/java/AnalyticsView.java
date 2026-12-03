@@ -13,10 +13,10 @@ public class AnalyticsView extends VBox {
         new ComboBox<>();
 
     private final Button runButton =
-        new Button("Run Benchmark");
+        new Button(UiLanguage.text("Performans Testini Başlat", "Run Benchmark"));
 
     private final Label resultLabel =
-        new Label("Select patient count and run the test.");
+        new Label(UiLanguage.text("Hasta sayısını seçip testi başlatın.", "Select patient count and run the test."));
 
     private final ProgressIndicator progress =
         new ProgressIndicator();
@@ -28,7 +28,7 @@ public class AnalyticsView extends VBox {
         setSpacing(15);
         setPadding(new Insets(15));
 
-        Label title = new Label("Performance Analytics");
+        Label title = new Label(UiLanguage.text("Performans Analizi", "Performance Analytics"));
         title.getStyleClass().add("section-title");
 
         sizeBox.getItems().addAll(
@@ -42,7 +42,7 @@ public class AnalyticsView extends VBox {
 
         HBox controls = new HBox(
             12,
-            new Label("Patient Count:"),
+            new Label(UiLanguage.text("Hasta Sayısı:", "Patient Count:")),
             sizeBox,
             runButton,
             progress
@@ -51,11 +51,11 @@ public class AnalyticsView extends VBox {
         CategoryAxis xAxis = new CategoryAxis();
 
         NumberAxis yAxis = new NumberAxis();
-        yAxis.setLabel("Execution Time (ms)");
+        yAxis.setLabel(UiLanguage.text("Çalışma Süresi (ms)", "Execution Time (ms)"));
 
         chart = new BarChart<>(xAxis, yAxis);
 
-        chart.setTitle("Algorithm Performance");
+        chart.setTitle(UiLanguage.text("Algoritma Performansı", "Algorithm Performance"));
         chart.setAnimated(false);
         chart.setLegendVisible(false);
 
@@ -64,11 +64,11 @@ public class AnalyticsView extends VBox {
         resultLabel.setWrapText(true);
 
         Label complexity = new Label(
-            "TIME COMPLEXITY\n\n" +
-            "FIFO Queue: O(n)\n" +
+            UiLanguage.text("ZAMAN KARMAŞIKLIĞI\n\n", "TIME COMPLEXITY\n\n") +
+            UiLanguage.text("FIFO Kuyruk: O(n)\n", "FIFO Queue: O(n)\n") +
             "Min Heap: O(n log n)\n" +
-            "Linear Search: O(n^2)\n\n" +
-            "Space Complexity: O(n) for all methods."
+            UiLanguage.text("Doğrusal Arama: O(n^2)\n\n", "Linear Search: O(n^2)\n\n") +
+            UiLanguage.text("Tüm yöntemler için alan karmaşıklığı: O(n).", "Space Complexity: O(n) for all methods.")
         );
 
         complexity.setStyle(
@@ -78,9 +78,9 @@ public class AnalyticsView extends VBox {
         );
 
         Label note = new Label(
-            "FIFO does not consider patient urgency. " +
-            "Min Heap and Linear Search solve the same " +
-            "priority selection problem."
+            UiLanguage.text("FIFO hasta aciliyetini dikkate almaz. ", "FIFO does not consider patient urgency. ") +
+            UiLanguage.text("Min Heap ve doğrusal arama aynı ", "Min Heap and Linear Search solve the same ") +
+            UiLanguage.text("öncelik seçimi problemini çözer.", "priority selection problem.")
         );
 
         note.setWrapText(true);
@@ -105,7 +105,7 @@ public class AnalyticsView extends VBox {
         sizeBox.setDisable(true);
         progress.setVisible(true);
 
-        resultLabel.setText("Running benchmark...");
+        resultLabel.setText(UiLanguage.text("Performans testi çalışıyor...", "Running benchmark..."));
 
         chart.getData().clear();
 
@@ -159,7 +159,7 @@ public class AnalyticsView extends VBox {
         task.setOnFailed(e -> {
 
             resultLabel.setText(
-                "Benchmark failed: " +
+                UiLanguage.text("Performans testi başarısız: ", "Benchmark failed: ") +
                 task.getException().getMessage()
             );
 
@@ -258,7 +258,7 @@ public class AnalyticsView extends VBox {
             new XYChart.Series<>();
 
         series.getData().add(
-            new XYChart.Data<>("FIFO Queue", times[0])
+            new XYChart.Data<>(UiLanguage.text("FIFO Kuyruk", "FIFO Queue"), times[0])
         );
 
         series.getData().add(
@@ -269,7 +269,7 @@ public class AnalyticsView extends VBox {
 
             series.getData().add(
                 new XYChart.Data<>(
-                    "Linear Search", times[2]
+                    UiLanguage.text("Doğrusal Arama", "Linear Search"), times[2]
                 )
             );
         }
@@ -277,8 +277,8 @@ public class AnalyticsView extends VBox {
         chart.getData().setAll(series);
 
         String result = String.format(
-            "Patients: %,d%n" +
-            "FIFO Queue: %.4f ms%n" +
+            UiLanguage.text("Hasta sayısı: %,d%n", "Patients: %,d%n") +
+            UiLanguage.text("FIFO Kuyruk: %.4f ms%n", "FIFO Queue: %.4f ms%n") +
             "Min Heap: %.4f ms%n",
             n, times[0], times[1]
         );
@@ -286,14 +286,14 @@ public class AnalyticsView extends VBox {
         if (times[2] >= 0) {
 
             result += String.format(
-                "Linear Search: %.4f ms%n",
+                UiLanguage.text("Doğrusal Arama: %.4f ms%n", "Linear Search: %.4f ms%n"),
                 times[2]
             );
 
             if (times[1] > 0) {
 
                 result += String.format(
-                    "Linear / Heap time ratio: %.2fx%n",
+                    UiLanguage.text("Doğrusal / Heap süre oranı: %.2fx%n", "Linear / Heap time ratio: %.2fx%n"),
                     times[2] / times[1]
                 );
             }
@@ -301,10 +301,10 @@ public class AnalyticsView extends VBox {
         } else {
 
             result +=
-                "Linear Search skipped due to O(n^2) cost.\n";
+                UiLanguage.text("O(n^2) maliyeti nedeniyle doğrusal arama atlandı.\n", "Linear Search skipped due to O(n^2) cost.\n");
         }
 
-        result += "\nMedian of 5 measurements.";
+        result += UiLanguage.text("\n5 ölçümün medyanı.", "\nMedian of 5 measurements.");
 
         resultLabel.setText(result);
     }

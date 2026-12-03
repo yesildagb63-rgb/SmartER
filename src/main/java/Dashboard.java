@@ -74,12 +74,42 @@ public class Dashboard extends Application {
         });
 
         stage.setTitle(
-                "SmartER 3.1 - Staff Authentication"
+                UiLanguage.text("SmartER 4.1.0 - Personel Girişi", "SmartER 4.1.0 - Staff Authentication")
         );
 
         stage.setScene(
-                new Scene(loginView.createView(), 1100, 700)
+                new Scene(loginRoot(), 1100, 700)
         );
+    }
+
+    private javafx.scene.Parent loginRoot() {
+        BorderPane root = (BorderPane) loginView.createView();
+        HBox header = (HBox) root.getTop();
+        ToggleGroup languages = new ToggleGroup();
+        ToggleButton tr = new ToggleButton("Türkçe"), en = new ToggleButton("English");
+        for (ToggleButton b : java.util.List.of(tr,en)) { b.setToggleGroup(languages); b.setStyle("-fx-background-color: #334155; -fx-text-fill: white; -fx-padding: 10 16;"); }
+        ToggleButton active = UiLanguage.isTurkish() ? tr : en;
+        active.setSelected(true); active.setStyle("-fx-background-color: #0891b2; -fx-text-fill: white; -fx-padding: 10 16;");
+        tr.setOnAction(e -> { if (!UiLanguage.isTurkish()) { UiLanguage.setTurkish(true); showLogin(); } else tr.setSelected(true); });
+        en.setOnAction(e -> { if (UiLanguage.isTurkish()) { UiLanguage.setTurkish(false); showLogin(); } else en.setSelected(true); });
+        header.getChildren().add(new HBox(4,tr,en));
+        return root;
+    }
+
+    private Button languageButton(boolean signedIn) {
+        Button button = new Button(UiLanguage.isTurkish() ? "EN" : "TR");
+        button.setStyle("-fx-background-color: #334155; -fx-text-fill: white; -fx-font-weight: bold;");
+        button.setTooltip(new Tooltip(UiLanguage.text("İngilizceye geç", "Switch to Turkish")));
+        button.setOnAction(e -> {
+            if (signedIn) {
+                Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    UiLanguage.text("Dil değişikliği için yeniden giriş yapmanız gerekir. Devam edilsin mi?", "Changing language requires signing in again. Continue?"), ButtonType.OK, ButtonType.CANCEL);
+                if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+            }
+            UiLanguage.toggle();
+            showLogin();
+        });
+        return button;
     }
 
     private void showDashboard() {
@@ -94,7 +124,7 @@ public class Dashboard extends Application {
         workspace = new Workspace();
 
         stage.setTitle(
-                "SmartER 3.1 - Emergency Management System"
+                UiLanguage.text("SmartER 4.1.0 - Acil Servis Yönetim Sistemi", "SmartER 4.1.0 - Emergency Management System")
         );
 
         stage.setScene(workspace.createScene());
@@ -105,6 +135,8 @@ public class Dashboard extends Application {
     // ================= WORKSPACE =================
 
     private class Workspace {
+        private SmartTransferView smartTransferView;
+
 
         private final ExecutorService executor =
                 Executors.newSingleThreadExecutor(r -> {
@@ -133,7 +165,7 @@ public class Dashboard extends Application {
         private final Label completedLabel = new Label("0");
 
         private final Label connectionLabel =
-                new Label("CONNECTING...");
+                new Label(UiLanguage.text("BAĞLANIYOR...", "CONNECTING..."));
 
         private final Label revisionLabel =
                 new Label("Revision: 0");
@@ -142,16 +174,16 @@ public class Dashboard extends Application {
                 new Label("30:00");
 
         private final Label nextPatientLabel =
-                new Label("Loading patients...");
+                new Label(UiLanguage.text("Hastalar yükleniyor...", "Loading patients..."));
 
         private final Label statusLabel =
-                new Label("Initializing secure workspace...");
+                new Label(UiLanguage.text("Güvenli çalışma alanı hazırlanıyor...", "Initializing secure workspace..."));
 
         private final Label waitingPageLabel =
-                new Label("Page 1");
+                new Label(UiLanguage.text("Sayfa 1", "Page 1"));
 
         private final Label completedPageLabel =
-                new Label("Page 1");
+                new Label(UiLanguage.text("Sayfa 1", "Page 1"));
 
         private final TableView<Patient> waitingTable =
                 new TableView<>();
@@ -160,31 +192,31 @@ public class Dashboard extends Application {
                 new TableView<>();
 
         private final Button registerButton =
-                new Button("Register Patient");
+                new Button(UiLanguage.text("Hasta Kaydet", "Register Patient"));
 
         private final Button treatButton =
-                new Button("Treat Next Patient");
+                new Button(UiLanguage.text("Sıradaki Hastayı Tedavi Et", "Treat Next Patient"));
 
         private final Button demoButton =
-                new Button("Load Demo Patients");
+                new Button(UiLanguage.text("Örnek Hastaları Yükle", "Load Demo Patients"));
 
         private final Button refreshButton =
-                new Button("Refresh");
+                new Button(UiLanguage.text("Yenile", "Refresh"));
 
         private final Button logoutButton =
-                new Button("Sign Out");
+                new Button(UiLanguage.text("Çıkış Yap", "Sign Out"));
 
         private final Button waitingPrevious =
-                new Button("Previous");
+                new Button(UiLanguage.text("Önceki", "Previous"));
 
         private final Button waitingNext =
-                new Button("Next");
+                new Button(UiLanguage.text("Sonraki", "Next"));
 
         private final Button completedPrevious =
-                new Button("Previous");
+                new Button(UiLanguage.text("Önceki", "Previous"));
 
         private final Button completedNext =
-                new Button("Next");
+                new Button(UiLanguage.text("Sonraki", "Next"));
 
         private WebSocketClient webSocket;
 
@@ -205,6 +237,7 @@ public class Dashboard extends Application {
         private boolean completedHasNext = false;
 
         private Patient displayedNextPatient;
+        private final WorkspaceExtras extras = new WorkspaceExtras(() -> waitingTable.refresh());
 
         // ================= SCENE =================
 
@@ -223,22 +256,22 @@ public class Dashboard extends Application {
             HBox statistics = new HBox(
                     15,
                     createCard(
-                            "Total Patients",
+                            UiLanguage.text("Toplam Hasta", "Total Patients"),
                             totalLabel,
                             "#2563eb"
                     ),
                     createCard(
-                            "Waiting Patients",
+                            UiLanguage.text("Bekleyen Hastalar", "Waiting Patients"),
                             waitingLabel,
                             "#0891b2"
                     ),
                     createCard(
-                            "Critical Patients",
+                            UiLanguage.text("Kritik Hastalar", "Critical Patients"),
                             criticalLabel,
                             "#dc2626"
                     ),
                     createCard(
-                            "Completed",
+                            UiLanguage.text("Tamamlanan", "Completed"),
                             completedLabel,
                             "#059669"
                     )
@@ -255,27 +288,32 @@ public class Dashboard extends Application {
 
             TabPane tabs = createTabs();
 
+            tabs.getStyleClass().add("workspace-tabs");
             VBox.setVgrow(tabs, Priority.ALWAYS);
 
-            VBox rightPanel = new VBox(
-                    15, nextCard, tabs
-            );
-
+            ScrollPane registrationScroll = new ScrollPane(registration);
+            registrationScroll.setFitToWidth(true);
+            registrationScroll.setPrefWidth(290);
+            registrationScroll.setMinWidth(270);
+            registrationScroll.getStyleClass().add("registration-scroll");
+            VBox rightPanel = new VBox(12, nextCard, tabs);
             HBox.setHgrow(rightPanel, Priority.ALWAYS);
-
-            HBox content = new HBox(
-                    20, registration, rightPanel
-            );
-
+            HBox content = new HBox(12, registrationScroll, rightPanel);
             VBox.setVgrow(content, Priority.ALWAYS);
-
-            VBox center = new VBox(
-                    20, statistics, content
-            );
-
-            center.setPadding(new Insets(20));
-
+            // Keep patient controls on patient screens; give other modules full width.
+            tabs.getSelectionModel().selectedIndexProperty().addListener((obs, old, index) -> {
+                boolean patientScreen = index.intValue() == 1 || index.intValue() == 2;
+                registrationScroll.setVisible(patientScreen);
+                registrationScroll.setManaged(patientScreen);
+                nextCard.setVisible(patientScreen);
+                nextCard.setManaged(patientScreen);
+            });
+            registrationScroll.setVisible(false); registrationScroll.setManaged(false);
+            nextCard.setVisible(false); nextCard.setManaged(false);
+            VBox center = new VBox(12, statistics, content);
+            center.setPadding(new Insets(14));
             root.setCenter(center);
+            root.setLeft(createNavigation(tabs));
 
             statusLabel.setPadding(
                     new Insets(10, 20, 10, 20)
@@ -302,6 +340,7 @@ public class Dashboard extends Application {
                 );
             }
 
+            WorkspaceExtras.applyTheme(scene);
             setBusy(false);
 
             return scene;
@@ -311,7 +350,7 @@ public class Dashboard extends Application {
 
         private HBox createHeader() {
 
-            Label brand = new Label("SmartER 3.1");
+            Label brand = new Label(UiLanguage.text("SmartER 4.1.0", "SmartER 4.1.0"));
 
             brand.setStyle(
                     "-fx-font-size: 30px;" +
@@ -320,7 +359,7 @@ public class Dashboard extends Application {
             );
 
             Label subtitle = new Label(
-                    "Emergency Management System"
+                    UiLanguage.text("Acil Servis Yönetim Sistemi", "Emergency Management System")
             );
 
             subtitle.setStyle(
@@ -398,6 +437,7 @@ public class Dashboard extends Application {
                     connectionLabel,
                     account,
                     refreshButton,
+                    languageButton(true),
                     logoutButton
             );
 
@@ -443,10 +483,7 @@ public class Dashboard extends Application {
 
             card.setMaxWidth(Double.MAX_VALUE);
 
-            card.setStyle(
-                    "-fx-background-color: white;" +
-                    "-fx-background-radius: 12;"
-            );
+            card.getStyleClass().add("extra-surface");
 
             HBox.setHgrow(card, Priority.ALWAYS);
 
@@ -457,7 +494,7 @@ public class Dashboard extends Application {
 
         private VBox createRegistrationForm() {
 
-            Label title = new Label("Register Patient");
+            Label title = new Label(UiLanguage.text("Hasta Kaydet", "Register Patient"));
 
             title.setStyle(
                     "-fx-font-size: 19px;" +
@@ -466,18 +503,18 @@ public class Dashboard extends Application {
 
             TextField nameField = new TextField();
 
-            nameField.setPromptText("Patient Name");
+            nameField.setPromptText(UiLanguage.text("Hasta Adı", "Patient Name"));
 
             TextField ageField = new TextField();
 
-            ageField.setPromptText("Age");
+            ageField.setPromptText(UiLanguage.text("Yaş", "Age"));
 
             ComboBox<String> priority =
                     new ComboBox<>();
 
             priority.getItems().addAll(
-                    "1 - Critical",
-                    "2 - Urgent",
+                    UiLanguage.text("1 - Kritik", "1 - Critical"),
+                    UiLanguage.text("2 - Acil", "2 - Urgent"),
                     "3 - Normal"
             );
 
@@ -505,9 +542,7 @@ public class Dashboard extends Application {
 
                 } catch (NumberFormatException ex) {
 
-                    statusLabel.setText(
-                            "Enter a valid patient age."
-                    );
+                    UiFeedback.show(registerButton, false, UiLanguage.text("Geçerli bir yaş girin.", "Enter a valid patient age."));
 
                     return;
                 }
@@ -517,9 +552,7 @@ public class Dashboard extends Application {
                         || age < 0
                         || age > 120) {
 
-                    statusLabel.setText(
-                            "Invalid patient information."
-                    );
+                    UiFeedback.show(registerButton, false, UiLanguage.text("Hasta adı ve 0–120 arası yaş girin.", "Enter a patient name and age between 0 and 120."));
 
                     return;
                 }
@@ -549,7 +582,7 @@ public class Dashboard extends Application {
                         }
                     });
 
-                    return "Registered patient #" +
+                    return UiLanguage.text("Hasta kaydedildi #", "Registered patient #") +
                             patient.getId();
                 });
             });
@@ -572,7 +605,7 @@ public class Dashboard extends Application {
                         "Demo Patient D", 24, 3
                 );
 
-                return "Four demo patients registered.";
+                return UiLanguage.text("Dört örnek hasta kaydedildi.", "Four demo patients registered.");
             }));
 
             Label information = new Label(
@@ -595,11 +628,11 @@ public class Dashboard extends Application {
             VBox form = new VBox(
                     13,
                     title,
-                    new Label("Patient Name"),
+                    new Label(UiLanguage.text("Hasta Adı", "Patient Name")),
                     nameField,
-                    new Label("Age"),
+                    new Label(UiLanguage.text("Yaş", "Age")),
                     ageField,
-                    new Label("Priority"),
+                    new Label(UiLanguage.text("Öncelik", "Priority")),
                     priority,
                     registerButton,
                     new Separator(),
@@ -612,10 +645,7 @@ public class Dashboard extends Application {
             form.setPrefWidth(280);
             form.setMinWidth(260);
 
-            form.setStyle(
-                    "-fx-background-color: white;" +
-                    "-fx-background-radius: 12;"
-            );
+            form.getStyleClass().add("extra-surface");
 
             if (!SessionManager.canRegisterPatient()) {
 
@@ -629,7 +659,7 @@ public class Dashboard extends Application {
                 demoButton.setVisible(false);
                 demoButton.setManaged(false);
 
-                title.setText("Read-Only Access");
+                title.setText(UiLanguage.text("Salt Okunur Erişim", "Read-Only Access"));
             }
 
             return form;
@@ -639,7 +669,7 @@ public class Dashboard extends Application {
 
         private VBox createNextPatientCard() {
 
-            Label title = new Label("NEXT PATIENT");
+            Label title = new Label(UiLanguage.text("SIRADAKİ HASTA", "NEXT PATIENT"));
 
             title.setStyle(
                     "-fx-font-size: 18px;" +
@@ -672,7 +702,7 @@ public class Dashboard extends Application {
                             );
 
                     return patient == null
-                            ? "No waiting patients."
+                            ? UiLanguage.text("Bekleyen hasta yok.", "No waiting patients.")
                             : "Completed patient #" +
                               patient.getId() +
                               " - " + patient.getName();
@@ -693,10 +723,7 @@ public class Dashboard extends Application {
 
             card.setPadding(new Insets(20));
 
-            card.setStyle(
-                    "-fx-background-color: white;" +
-                    "-fx-background-radius: 12;"
-            );
+            card.getStyleClass().add("extra-surface");
 
             return card;
         }
@@ -714,7 +741,7 @@ public class Dashboard extends Application {
             tabs.getTabs().addAll(
 
                     new Tab(
-                            "Waiting Patients",
+                            UiLanguage.text("Bekleyen Hastalar", "Waiting Patients"),
                             createTablePanel(
                                     waitingTable,
                                     waitingPrevious,
@@ -724,7 +751,7 @@ public class Dashboard extends Application {
                     ),
 
                     new Tab(
-                            "Patient History",
+                            UiLanguage.text("Hasta Geçmişi", "Patient History"),
                             createTablePanel(
                                     historyTable,
                                     completedPrevious,
@@ -740,7 +767,7 @@ public class Dashboard extends Application {
             historyScroll.setFitToWidth(true);
 
             tabs.getTabs().add(
-                    new Tab("Linked List", historyScroll)
+                    new Tab(UiLanguage.text("Bağlı Liste", "Linked List"), historyScroll)
             );
 
             if (SessionManager.isAdmin()) {
@@ -756,23 +783,154 @@ public class Dashboard extends Application {
                 tabs.getTabs().addAll(
 
                         new Tab(
-                                "Live Min Heap",
+                                UiLanguage.text("Canlı Min Heap", "Live Min Heap"),
                                 heapScroll
                         ),
 
                         new Tab(
-                                "Analytics",
+                                UiLanguage.text("Analizler", "Analytics"),
                                 analyticsScroll
                         )
                 );
             }
 
             if (SessionManager.isAdmin()) {
-                Tab adminTab = new Tab("Admin Center");
-                adminTab.setOnSelectionChanged(e -> { if (adminTab.isSelected() && adminView == null) { adminView = new AdminView(); adminTab.setContent(adminView); } });
+                Tab adminTab = new Tab(UiLanguage.text("Yönetim Merkezi", "Admin Center"));
+                adminTab.setOnSelectionChanged(e -> { if (adminTab.isSelected() && adminView == null) { adminView = new AdminView(); ScrollPane adminScroll = new ScrollPane(adminView); adminScroll.setFitToWidth(true); adminTab.setContent(adminScroll); } });
                 tabs.getTabs().add(adminTab);
+                CapacityCenter capacityCenter = new CapacityCenter();
+                ScrollPane capacityScroll = new ScrollPane(capacityCenter); capacityScroll.setFitToWidth(true);
+                tabs.getTabs().add(new Tab(UiLanguage.text("Kapasite Merkezi", "Capacity Center"), capacityScroll));
+                ScrollPane simulationScroll = new ScrollPane(new DisasterView(capacityCenter));
+                simulationScroll.setFitToWidth(true);
+                tabs.getTabs().add(new Tab(UiLanguage.text("Afet Merkezi", "Disaster Center"), simulationScroll));
+                smartTransferView = new SmartTransferView(capacityCenter);
+                smartTransferView.onNotification(extras::notifyEvent);
+                ScrollPane transferScroll = new ScrollPane(smartTransferView);
+                transferScroll.setFitToWidth(true);
+                transferScroll.setFitToHeight(false);
+                transferScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
+                transferScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                transferScroll.setPannable(false);
+                tabs.getTabs().add(new Tab(UiLanguage.text("Akıllı Sevk", "Smart Transfer"), transferScroll));
+ tabs.getTabs().add(new Tab(UiLanguage.text("Sevk Geçmişi", "Transfer History"),new TransferHistoryView()));
             }
+            tabs.getTabs().add(0, new Tab(UiLanguage.text("Genel Bakış", "Overview"), createOverview(tabs)));
+            tabs.getTabs().addAll(new Tab(UiLanguage.text("Canlı Hasta Çağrı", "Live Patient Call"), extras.calls()), new Tab(UiLanguage.text("Bildirim Merkezi", "Notifications"), extras.notifications()), new Tab(UiLanguage.text("Ayarlar", "Settings"), extras.settings(() -> languageButton(true).fire(), () -> WorkspaceExtras.applyTheme(stage.getScene()))));
+            tabs.getSelectionModel().select(0);
             return tabs;
+        }
+
+        private ScrollPane createOverview(TabPane tabs) {
+            VBox panel = new VBox(20);
+            panel.setPadding(new Insets(24));
+            Label heading = new Label(UiLanguage.text("Genel Bakış", "Overview"));
+            heading.setStyle("-fx-font-size: 28px; -fx-font-weight: bold;");
+            Label sub = new Label(UiLanguage.text("Acil servis operasyon merkezi", "Emergency operations center"));
+            javafx.scene.chart.PieChart.Data completed = new javafx.scene.chart.PieChart.Data(UiLanguage.text("Tamamlanan", "Completed"), 0);
+            javafx.scene.chart.PieChart.Data waiting = new javafx.scene.chart.PieChart.Data(UiLanguage.text("Bekleyen", "Waiting"), 0);
+            Runnable update = () -> {
+                try { completed.setPieValue(Double.parseDouble(completedLabel.getText())); waiting.setPieValue(Double.parseDouble(waitingLabel.getText())); } catch (NumberFormatException ignored) { }
+            };
+            completedLabel.textProperty().addListener((o,a,b) -> update.run());
+            waitingLabel.textProperty().addListener((o,a,b) -> update.run());
+            javafx.scene.chart.PieChart chart = new javafx.scene.chart.PieChart(javafx.collections.FXCollections.observableArrayList(completed, waiting));
+            chart.setTitle(UiLanguage.text("Hasta durum dağılımı", "Patient status distribution"));
+            chart.setAnimated(false); chart.setPrefHeight(310);
+            chart.getStyleClass().add("extra-surface");
+            completed.nodeProperty().addListener((o,a,b) -> { if(b != null) b.setStyle("-fx-pie-color: #059669;"); });
+            waiting.nodeProperty().addListener((o,a,b) -> { if(b != null) b.setStyle("-fx-pie-color: #0891b2;"); });
+            if(completed.getNode()!=null) completed.getNode().setStyle("-fx-pie-color: #059669;");
+            if(waiting.getNode()!=null) waiting.getNode().setStyle("-fx-pie-color: #0891b2;");
+            Label live = new Label(); live.textProperty().bind(connectionLabel.textProperty());
+            live.setStyle("-fx-font-size: 16px;");
+            Label quick = new Label(UiLanguage.text("Hızlı işlemler", "Quick actions"));
+            quick.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+            FlowPane actions = new FlowPane(12,12);
+            String[] names = {UiLanguage.text("Hasta işlemleri", "Patient care"), UiLanguage.text("Hasta Geçmişi", "Patient History"), UiLanguage.text("Akıllı Sevk", "Smart Transfer"), UiLanguage.text("Afet Merkezi", "Disaster Center")};
+            String[] targets = {UiLanguage.text("Bekleyen Hastalar", "Waiting Patients"), names[1], names[2], names[3]};
+            for(int i=0;i<names.length;i++) {
+                final String target=targets[i];
+                Tab tab=tabs.getTabs().stream().filter(t -> target.equals(t.getText())).findFirst().orElse(null);
+                if(tab==null) continue;
+                Button button=new Button(names[i]); styleButton(button,"#0e7490");
+                button.setOnAction(e -> tabs.getSelectionModel().select(tab)); actions.getChildren().add(button);
+            }
+            panel.getChildren().addAll(heading,sub,live,chart,quick,actions);
+            ScrollPane scroll=new ScrollPane(panel); scroll.setFitToWidth(true); return scroll;
+        }
+
+        private VBox createNavigation(TabPane tabs) {
+            VBox menu = new VBox(5);
+            menu.getStyleClass().add("workspace-menu");
+            ToggleGroup group = new ToggleGroup();
+            java.util.List<ToggleButton> buttons = new java.util.ArrayList<>();
+            java.util.List<Label> headings = new java.util.ArrayList<>();
+            
+            Button collapse = new Button("☰");
+            collapse.getStyleClass().add("nav-collapse");
+            collapse.setMaxWidth(Double.MAX_VALUE);
+            collapse.setAccessibleText(UiLanguage.text("Menüyü aç veya kapat", "Toggle navigation"));
+            menu.getChildren().add(collapse);
+            for (int i = 0; i < tabs.getTabs().size(); i++) {
+                String heading = i == tabs.getTabs().size()-3 ? UiLanguage.text("ARAÇLAR", "TOOLS") : switch (i) {
+                    case 0 -> UiLanguage.text("GENEL", "GENERAL");
+                    case 1 -> UiLanguage.text("HASTA İŞLEMLERİ", "PATIENT CARE");
+                    case 3 -> UiLanguage.text("VERİ VE ANALİZ", "DATA & ANALYTICS");
+                    case 6 -> UiLanguage.text("YÖNETİM", "ADMINISTRATION");
+                    case 7 -> UiLanguage.text("HASTANE VE SEVK", "HOSPITAL & TRANSFER");
+                    default -> null;
+                };
+                if (heading != null) {
+                    Label label = new Label(heading);
+                    label.getStyleClass().add("nav-heading");
+                    headings.add(label);
+                    menu.getChildren().add(label);
+                }
+                Tab tab = tabs.getTabs().get(i);
+                ToggleButton button = new ToggleButton(tab.getText());
+                button.getStyleClass().add("nav-item");
+                button.setToggleGroup(group);
+                button.setMaxWidth(Double.MAX_VALUE);
+                button.setAlignment(Pos.CENTER_LEFT);
+                button.setTooltip(new Tooltip(tab.getText()));
+                button.setAccessibleText(tab.getText());
+                button.setOnAction(e -> {
+                    tabs.getSelectionModel().select(tab);
+                    button.setSelected(true);
+                });
+                buttons.add(button);
+                menu.getChildren().add(button);
+            }
+            tabs.getSelectionModel().selectedIndexProperty().addListener((obs, old, index) -> {
+                int n = index.intValue();
+                if (n >= 0 && n < buttons.size()) group.selectToggle(buttons.get(n));
+            });
+            if (!buttons.isEmpty()) group.selectToggle(buttons.get(0));
+            menu.setPrefWidth(205);
+            ScrollPane scroll = new ScrollPane(menu);
+            scroll.setFitToWidth(true);
+            scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+            scroll.getStyleClass().add("navigation-scroll");
+            VBox wrapper = new VBox(scroll);
+            VBox.setVgrow(scroll, Priority.ALWAYS);
+            wrapper.setPrefWidth(220);
+            wrapper.setMinWidth(220);
+            collapse.setOnAction(e -> {
+                boolean compact = wrapper.getPrefWidth() > 100;
+                wrapper.setPrefWidth(compact ? 72 : 220);
+                wrapper.setMinWidth(compact ? 72 : 220);
+                menu.setPrefWidth(compact ? 56 : 205);
+                for (int i = 0; i < buttons.size(); i++) {
+                    buttons.get(i).setText(compact ? String.format("%02d", i + 1) : tabs.getTabs().get(i).getText());
+                    buttons.get(i).setAlignment(compact ? Pos.CENTER : Pos.CENTER_LEFT);
+                }
+                for (Label heading : headings) {
+                    heading.setVisible(!compact);
+                    heading.setManaged(!compact);
+                }
+            });
+            return wrapper;
         }
 
         // ================= TABLES =================
@@ -793,7 +951,7 @@ public class Dashboard extends Application {
             );
 
             TableColumn<Patient, String> nameColumn =
-                    new TableColumn<>("Patient Name");
+                    new TableColumn<>(UiLanguage.text("Hasta Adı", "Patient Name"));
 
             nameColumn.setCellValueFactory(data ->
                     new SimpleStringProperty(
@@ -802,7 +960,7 @@ public class Dashboard extends Application {
             );
 
             TableColumn<Patient, String> ageColumn =
-                    new TableColumn<>("Age");
+                    new TableColumn<>(UiLanguage.text("Yaş", "Age"));
 
             ageColumn.setCellValueFactory(data ->
                     new SimpleStringProperty(
@@ -813,7 +971,7 @@ public class Dashboard extends Application {
             );
 
             TableColumn<Patient, String> priorityColumn =
-                    new TableColumn<>("Priority");
+                    new TableColumn<>(UiLanguage.text("Öncelik", "Priority"));
 
             priorityColumn.setCellValueFactory(data ->
                     new SimpleStringProperty(
@@ -846,10 +1004,10 @@ public class Dashboard extends Application {
                                 String color =
                                         switch (item) {
 
-                                            case "Critical" ->
+                                            case "Kritik", "Critical" ->
                                                     "#dc2626";
 
-                                            case "Urgent" ->
+                                            case "Acil", "Urgent" ->
                                                     "#d97706";
 
                                             default ->
@@ -873,6 +1031,17 @@ public class Dashboard extends Application {
                     priorityColumn
             );
 
+            if (table == waitingTable) {
+                TableColumn<Patient,String> eta = new TableColumn<>(UiLanguage.text("Tahmini bekleme (dk)", "Estimated wait (min)"));
+                eta.setCellFactory(col -> new TableCell<>() {
+                    @Override protected void updateItem(String item, boolean empty) {
+                        super.updateItem(item,empty);
+                        setText(empty || getIndex()<0 || getIndex()>=table.getItems().size() ? null : "~"+QueueEstimate.minutes(waitingPage,PAGE_SIZE,getIndex(),WorkspaceExtras.minutes(),WorkspaceExtras.desks()));
+                    }
+                });
+                eta.setCellValueFactory(d -> new SimpleStringProperty(""));
+                table.getColumns().add(eta);
+            }
             for (var column : table.getColumns()) {
                 column.setSortable(false);
             }
@@ -882,7 +1051,7 @@ public class Dashboard extends Application {
             );
 
             table.setPlaceholder(
-                    new Label("No patient records.")
+                    new Label(UiLanguage.text("Hasta kaydı yok.", "No patient records."))
             );
         }
 
@@ -1107,12 +1276,12 @@ public class Dashboard extends Application {
 
             if (serverOnline && live) {
 
-                text = "LIVE CONNECTION";
+                text = UiLanguage.text("CANLI BAĞLANTI", "LIVE CONNECTION");
                 color = "#4ade80";
 
             } else if (serverOnline) {
 
-                text = "HTTP FALLBACK";
+                text = UiLanguage.text("HTTP YEDEK BAĞLANTI", "HTTP FALLBACK");
                 color = "#f59e0b";
 
             } else if (live) {
@@ -1126,6 +1295,7 @@ public class Dashboard extends Application {
                 color = "#f87171";
             }
 
+            extras.connection(serverOnline);
             connectionLabel.setText(text);
 
             connectionLabel.setStyle(
@@ -1204,7 +1374,7 @@ public class Dashboard extends Application {
             );
 
             revisionLabel.setText(
-                    "Revision: " + snapshot.revision()
+                    UiLanguage.text("Sürüm sayacı: ", "Revision: ") + snapshot.revision()
             );
 
             waitingPage = snapshot.waiting().page();
@@ -1246,7 +1416,7 @@ public class Dashboard extends Application {
             if (displayedNextPatient == null) {
 
                 nextPatientLabel.setText(
-                        "No waiting patients"
+                        UiLanguage.text("Bekleyen hasta yok", "No waiting patients")
                 );
 
                 nextPatientLabel.setStyle(
@@ -1285,6 +1455,7 @@ public class Dashboard extends Application {
             }
 
             serverOnline = true;
+            extras.snapshot(statistics.total(), statistics.critical(), statistics.completed(), displayedNextPatient);
 
             lastRefreshTime =
                     System.currentTimeMillis();
@@ -1296,7 +1467,7 @@ public class Dashboard extends Application {
                 ApiClient.PatientPage page
         ) {
 
-            return "Page " + (page.page() + 1)
+            return UiLanguage.text("Sayfa ", "Page ") + (page.page() + 1)
                     + " / "
                     + Math.max(1, page.totalPages())
                     + " | "
@@ -1352,7 +1523,7 @@ public class Dashboard extends Application {
 
             executor.submit(() -> {
 
-                String message = "System synchronized.";
+                String message = UiLanguage.text("Sistem eşitlendi.", "System synchronized.");
 
                 boolean operationCompleted = false;
 
@@ -1371,8 +1542,7 @@ public class Dashboard extends Application {
                         ) {
 
                             message =
-                                    "Queue changed. " +
-                                    "Review the next patient.";
+                                    UiLanguage.text("Kayıt çakışması. Listeyi kontrol edin.", "Queue changed. Review the next patient.");
                         }
                     }
 
@@ -1383,6 +1553,7 @@ public class Dashboard extends Application {
                             );
 
                     String finalMessage = message;
+                    boolean success = operationCompleted;
 
                     Platform.runLater(() -> {
 
@@ -1402,6 +1573,7 @@ public class Dashboard extends Application {
 
                             finishOperation();
                         }
+                        if (operation != null) UiFeedback.show(statusLabel, success, finalMessage);
                     });
 
                 } catch (
@@ -1411,6 +1583,7 @@ public class Dashboard extends Application {
                     Platform.runLater(() -> {
 
                         if (!closed) {
+                            if (operation != null) UiFeedback.show(statusLabel, false, UiFeedback.error(e));
                             showLogin();
                         }
                     });
@@ -1429,6 +1602,7 @@ public class Dashboard extends Application {
                             );
 
                             finishOperation();
+                            if (operation != null) UiFeedback.show(statusLabel, false, UiFeedback.error(e));
                         }
                     });
 
@@ -1442,7 +1616,7 @@ public class Dashboard extends Application {
                             return;
                         }
 
-                        serverOnline = false;
+                        if (operation == null || !(e instanceof IllegalArgumentException)) serverOnline = false;
 
                         updateConnectionLabel();
 
@@ -1456,6 +1630,7 @@ public class Dashboard extends Application {
                         );
 
                         finishOperation();
+                        if (operation != null) UiFeedback.show(statusLabel, false, completed ? UiLanguage.text("İşlem tamamlandı ancak liste yenilenemedi.", "Operation completed but refresh failed.") : UiFeedback.error(e));
                     });
                 }
             });
@@ -1523,8 +1698,8 @@ public class Dashboard extends Application {
 
             return switch (priority) {
 
-                case 1 -> "Critical";
-                case 2 -> "Urgent";
+                case 1 -> UiLanguage.text("Kritik", "Critical");
+                case 2 -> UiLanguage.text("Acil", "Urgent");
                 default -> "Normal";
             };
         }
@@ -1549,6 +1724,8 @@ public class Dashboard extends Application {
         // ================= SHUTDOWN =================
 
         private void shutdown() {
+            extras.close();
+            if (smartTransferView != null) smartTransferView.shutdown();
 
             if (closed) {
                 return;

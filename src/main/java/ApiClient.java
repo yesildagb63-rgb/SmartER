@@ -214,7 +214,7 @@ public class ApiClient {
 
         boolean publicEndpoint =
                 path.equals("/health")
-                || path.equals("/auth/login");
+                || path.equals("/auth/login") || path.equals("/auth/enroll");
 
         String token = null;
 
@@ -694,4 +694,9 @@ public class ApiClient {
     public AuditEntry[] audit(int page) { return request("GET","/admin/audit?page="+page+"&size=50",null,AuditEntry[].class,false); }
     public void createStaff(String tc,String password,String name,String role) { request("POST","/admin/staff",Map.of("tcKimlikNo",tc,"password",password,"fullName",name,"role",role),UserData.class,false); }
     public void changeStaff(long id,String action,Map<String,Object> data) { request("POST","/admin/staff/"+id+"/"+action,data,Map.class,false); }
+    public record Enrollment(long id,String name,String role,String hospital,String specialty,String code,String state,String expires) {}
+    public String inviteStaff(Map<String,String> data){return (String)request("POST","/admin/enrollment/invite",data,Map.class,false).get("token");}
+    public void enrollStaff(Map<String,String> data){request("POST","/auth/enroll",data,Map.class,false);}
+    public Enrollment[] enrollments(int page){return request("GET","/admin/enrollment?page="+page,null,Enrollment[].class,false);}
+    public void decideEnrollment(long id,String action){request("POST","/admin/enrollment/"+id+"/"+action,null,Map.class,false);}
 }

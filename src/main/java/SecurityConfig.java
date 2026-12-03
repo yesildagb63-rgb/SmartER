@@ -109,6 +109,8 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
+                .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+
                 .requestMatchers(
                     HttpMethod.GET,
                     "/api/health"
@@ -116,7 +118,7 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     HttpMethod.POST,
-                    "/api/auth/login"
+                    "/api/auth/login", "/api/auth/enroll"
                 ).permitAll()
 
                 .requestMatchers(

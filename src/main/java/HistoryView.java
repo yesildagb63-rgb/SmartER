@@ -27,16 +27,16 @@ public class HistoryView extends VBox {
     private final HBox nodes = new HBox(12);
 
     private final Label result =
-        new Label("Enter a patient ID to search.");
+        new Label(UiLanguage.text("Aramak için hasta numarası girin.", "Enter a patient ID to search."));
 
     private final Label countLabel =
-        new Label("Completed Patients: 0");
+        new Label(UiLanguage.text("Tamamlanan hasta: 0", "Completed Patients: 0"));
 
     private final Label pageLabel =
-        new Label("Page 1");
+        new Label(UiLanguage.text("Sayfa 1", "Page 1"));
 
     private final Button searchButton =
-        new Button("Search");
+        new Button(UiLanguage.text("Ara", "Search"));
 
     private boolean closed = false;
 
@@ -46,14 +46,14 @@ public class HistoryView extends VBox {
         setSpacing(15);
 
         Label title = new Label(
-            "Linked List - Patient History"
+            UiLanguage.text("Bağlı Liste - Hasta Geçmişi", "Linked List - Patient History")
         );
 
         title.getStyleClass().add("section-title");
 
         TextField searchField = new TextField();
 
-        searchField.setPromptText("Patient ID");
+        searchField.setPromptText(UiLanguage.text("Hasta Numarası", "Patient ID"));
 
         searchButton.setOnAction(e -> {
 
@@ -73,7 +73,7 @@ public class HistoryView extends VBox {
             } catch (NumberFormatException ex) {
 
                 result.setText(
-                    "Please enter a valid patient ID."
+                    UiLanguage.text("Geçerli hasta numarası girin.", "Please enter a valid patient ID.")
                 );
             }
         });
@@ -111,16 +111,16 @@ public class HistoryView extends VBox {
         scroll.setPrefHeight(160);
 
         Label complexity = new Label(
-            "Linked List Operations\n\n" +
-            "Add Patient: O(1)\n" +
-            "Search Patient: O(n)\n" +
-            "Delete Patient: O(n)\n" +
-            "Space Complexity: O(n)\n\n" +
-            "Hash Table Search\n\n" +
-            "Average Search: O(1)\n" +
-            "Worst Case: O(n)\n\n" +
-            "Global search uses the server Hash Table.\n" +
-            "Visualization displays the current history page."
+            UiLanguage.text("Bağlı Liste İşlemleri\n\n", "Linked List Operations\n\n") +
+            UiLanguage.text("Hasta ekleme: O(1)\n", "Add Patient: O(1)\n") +
+            UiLanguage.text("Hasta arama: O(n)\n", "Search Patient: O(n)\n") +
+            UiLanguage.text("Hasta silme: O(n)\n", "Delete Patient: O(n)\n") +
+            UiLanguage.text("Alan karmaşıklığı: O(n)\n\n", "Space Complexity: O(n)\n\n") +
+            UiLanguage.text("Hash Tablosu Araması\n\n", "Hash Table Search\n\n") +
+            UiLanguage.text("Ortalama arama: O(1)\n", "Average Search: O(1)\n") +
+            UiLanguage.text("En kötü durum: O(n)\n\n", "Worst Case: O(n)\n\n") +
+            UiLanguage.text("Genel arama sunucudaki Hash tablosunu kullanır.\n", "Global search uses the server Hash Table.\n") +
+            UiLanguage.text("Görselleştirme mevcut geçmiş sayfasını gösterir.", "Visualization displays the current history page.")
         );
 
         complexity.setWrapText(true);
@@ -129,11 +129,11 @@ public class HistoryView extends VBox {
             title,
             countLabel,
             pageLabel,
-            new Label("Global Patient Search"),
+            new Label(UiLanguage.text("Genel Hasta Arama", "Global Patient Search")),
             searchPanel,
             result,
             new Separator(),
-            new Label("Live Linked List"),
+            new Label(UiLanguage.text("Canlı Bağlı Liste", "Live Linked List")),
             scroll,
             complexity
         );
@@ -148,7 +148,7 @@ public class HistoryView extends VBox {
         searchButton.setDisable(true);
 
         result.setText(
-            "Searching server Hash Table..."
+            UiLanguage.text("Sunucu Hash tablosunda aranıyor...", "Searching server Hash Table...")
         );
 
         executor.submit(() -> {
@@ -173,25 +173,25 @@ public class HistoryView extends VBox {
                     if (patient == null) {
 
                         result.setText(
-                            "Patient not found."
+                            UiLanguage.text("Hasta bulunamadı.", "Patient not found.")
                         );
 
                     } else {
 
                         result.setText(
-                            "Patient found!\n" +
+                            UiLanguage.text("Hasta bulundu!\n", "Patient found!\n") +
                             "ID: " + patient.getId() +
-                            "\nName: " + patient.getName() +
-                            "\nAge: " + patient.getAge() +
-                            "\nPriority: " +
+                            UiLanguage.text("\nAd: ", "\nName: ") + patient.getName() +
+                            UiLanguage.text("\nYaş: ", "\nAge: ") + patient.getAge() +
+                            UiLanguage.text("\nÖncelik: ", "\nPriority: ") +
                             patient.getPriority()
                         );
                     }
 
                     result.setText(
                         result.getText() +
-                        "\nSearch method: Server Hash Table" +
-                        "\nRequest time: " +
+                        UiLanguage.text("\nArama yöntemi: Sunucu Hash tablosu", "\nSearch method: Server Hash Table") +
+                        UiLanguage.text("\nİstek süresi: ", "\nRequest time: ") +
                         String.format("%.3f", elapsed) +
                         " ms"
                     );
@@ -208,7 +208,7 @@ public class HistoryView extends VBox {
                     }
 
                     result.setText(
-                        "Search failed: " +
+                        UiLanguage.text("Arama başarısız: ", "Search failed: ") +
                         ex.getMessage()
                     );
 
@@ -248,12 +248,12 @@ public class HistoryView extends VBox {
         nodes.getChildren().clear();
 
         countLabel.setText(
-            "Completed Patients: " + total
+            UiLanguage.text("Tamamlanan hasta: ", "Completed Patients: ") + total
         );
 
         pageLabel.setText(
-            "History Page: " + (page + 1) +
-            " | Displayed: " + patients.length
+            UiLanguage.text("Geçmiş sayfası: ", "History Page: ") + (page + 1) +
+            UiLanguage.text(" | Gösterilen: ", " | Displayed: ") + patients.length
         );
 
         if (patients.length == 0) {
@@ -261,8 +261,8 @@ public class HistoryView extends VBox {
             nodes.getChildren().add(
                 new Label(
                     total == 0
-                    ? "Linked List is empty."
-                    : "No records on this page."
+                    ? UiLanguage.text("Bağlı liste boş.", "Linked List is empty.")
+                    : UiLanguage.text("Bu sayfada kayıt yok.", "No records on this page.")
                 )
             );
 
@@ -293,7 +293,7 @@ public class HistoryView extends VBox {
                 patient.getName()
             );
 
-            Label state = new Label("Completed");
+            Label state = new Label(UiLanguage.text("Tamamlanan", "Completed"));
 
             state.setStyle(
                 "-fx-text-fill: #059669;"
@@ -332,7 +332,7 @@ public class HistoryView extends VBox {
             nodes.getChildren().add(
                 new Label(
                     "... " + remaining +
-                    " more nodes -> NULL"
+                    UiLanguage.text(" düğüm daha -> NULL", " more nodes -> NULL")
                 )
             );
 

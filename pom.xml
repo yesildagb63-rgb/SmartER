@@ -15,7 +15,7 @@
 
     <groupId>com.smarter</groupId>
     <artifactId>SmartER</artifactId>
-    <version>3.1.0</version>
+    <version>4.0.0</version>
 
     <properties>
         <java.version>25</java.version>
@@ -32,6 +32,7 @@
             <version>25.0.2</version>
         </dependency>
 
+        <dependency><groupId>org.openjfx</groupId><artifactId>javafx-web</artifactId><version>25.0.2</version></dependency>
         <!-- PostgreSQL Database -->
         <dependency>
             <groupId>org.postgresql</groupId>

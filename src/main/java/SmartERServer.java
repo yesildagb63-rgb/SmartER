@@ -17,9 +17,9 @@ import org.springframework.context.annotation.Import;
 
     SecurityConfig.class,
 
-    AuthController.class,
+    AuthController.class, StaffEnrollmentController.class,
 
-    AdminInitializer.class, AdminController.class, AdminService.class
+    AdminInitializer.class, AdminController.class, AdminService.class, HospitalCatalogController.class, TransferOperations.class
 
 })
 public class SmartERServer {

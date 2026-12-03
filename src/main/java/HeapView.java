@@ -29,7 +29,7 @@ public class HeapView extends Pane {
             setPrefSize(700, 400);
 
             Text empty = new Text(
-                30, 40, "Heap is empty."
+                30, 40, UiLanguage.text("Heap boş.", "Heap is empty.")
             );
 
             empty.setFont(

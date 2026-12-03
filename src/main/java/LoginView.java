@@ -28,14 +28,14 @@ public class LoginView {
     private final TextField visiblePassword = new TextField();
 
     private final Button loginButton =
-            new Button("Secure Sign In");
+            new Button(UiLanguage.text("Güvenli Giriş", "Secure Sign In"));
 
     private final CheckBox showPassword =
-            new CheckBox("Show password");
+            new CheckBox(UiLanguage.text("Şifreyi Göster", "Show password"));
 
     private final Label statusLabel = new Label();
     private final Label serverLabel =
-            new Label("Checking server...");
+            new Label(UiLanguage.text("Sunucu kontrol ediliyor...", "Checking server..."));
 
     private final ProgressIndicator progress =
             new ProgressIndicator();
@@ -56,15 +56,15 @@ public class LoginView {
         BorderPane root = new BorderPane();
 
         root.setStyle(
-                "-fx-background-color: #0b1424;" +
+                "-fx-background-color: #101827;" +
                 "-fx-font-family: 'Segoe UI';"
         );
 
         root.setTop(createHeader());
 
-        HBox content = new HBox(45);
+        HBox content = new HBox(0);
         content.setAlignment(Pos.CENTER);
-        content.setPadding(new Insets(35));
+        content.setPadding(new Insets(24, 42, 24, 42));
 
         VBox information = createInformationPanel();
         VBox login = createLoginPanel();
@@ -74,11 +74,13 @@ public class LoginView {
 
         content.getChildren().addAll(information, login);
 
-        root.setCenter(content);
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true); scroll.setFitToHeight(true);
+        scroll.setStyle("-fx-background: #101827; -fx-background-color: #101827;");
+        root.setCenter(scroll);
 
         Label footer = new Label(
-                "SmartER v3.0  |  Educational Simulation" +
-                "  |  Authorized Personnel Only"
+                UiLanguage.text("SmartER 4.1 | Eğitim simülasyonu | Yetkili personel", "SmartER 4.1 | Educational simulation | Authorized personnel")
         );
 
         footer.setStyle(
@@ -105,11 +107,11 @@ public class LoginView {
         brand.setStyle(
                 "-fx-font-size: 30px;" +
                 "-fx-font-weight: bold;" +
-                "-fx-text-fill: #38bdf8;"
+                "-fx-text-fill: #2dd4bf;"
         );
 
         Label subtitle = new Label(
-                "SMART EMERGENCY MANAGEMENT SYSTEM"
+                UiLanguage.text("AKILLI ACİL SERVİS YÖNETİM SİSTEMİ", "SMART EMERGENCY MANAGEMENT SYSTEM")
         );
 
         subtitle.setStyle(
@@ -127,7 +129,7 @@ public class LoginView {
                 "-fx-font-weight: bold;"
         );
 
-        Button retryButton = new Button("Check Connection");
+        Button retryButton = new Button(UiLanguage.text("Bağlantıyı Kontrol Et", "Check Connection"));
 
         retryButton.setStyle(
                 "-fx-background-color: #1e293b;" +
@@ -162,8 +164,10 @@ public class LoginView {
         VBox panel = new VBox(20);
 
         panel.setAlignment(Pos.CENTER_LEFT);
-        panel.setPrefWidth(470);
-        panel.setMaxWidth(520);
+        panel.setPrefWidth(480);
+        panel.setPadding(new Insets(38));
+        panel.setStyle("-fx-background-color: linear-gradient(to bottom right, #0e7490, #172554); -fx-background-radius: 24 0 0 24;");
+        panel.setMaxWidth(560);
 
         Polyline heartbeat = new Polyline(
                 0, 65,
@@ -177,12 +181,12 @@ public class LoginView {
                 340, 65
         );
 
-        heartbeat.setStroke(Color.web("#38bdf8"));
+        heartbeat.setStroke(Color.web("#2dd4bf"));
         heartbeat.setStrokeWidth(3.5);
         heartbeat.setFill(Color.TRANSPARENT);
 
         Label headline = new Label(
-                "Every second\nmatters."
+                UiLanguage.text("Her saniye\nönemlidir.", "Every second\nmatters.")
         );
 
         headline.setStyle(
@@ -192,8 +196,8 @@ public class LoginView {
         );
 
         Label description = new Label(
-                "Intelligent emergency management " +
-                "for modern hospitals."
+                UiLanguage.text("Akıllı acil servis yönetimi ", "Intelligent emergency management ") +
+                UiLanguage.text("modern hastaneler için.", "for modern hospitals.")
         );
 
         description.setWrapText(true);
@@ -207,11 +211,11 @@ public class LoginView {
                 heartbeat,
                 headline,
                 description,
-                createFeature("Real-time patient monitoring"),
-                createFeature("Intelligent priority management"),
-                createFeature("Secure staff authentication"),
-                createFeature("Advanced hospital analytics"),
-                createFeature("High-performance data structures")
+                createFeature(UiLanguage.text("Canlı hasta takibi", "Real-time patient monitoring")),
+                createFeature(UiLanguage.text("Akıllı öncelik yönetimi", "Intelligent priority management")),
+                createFeature(UiLanguage.text("Güvenli personel girişi", "Secure staff authentication")),
+                createFeature(UiLanguage.text("Gelişmiş hastane analizleri", "Advanced hospital analytics")),
+                createFeature(UiLanguage.text("Yüksek performanslı veri yapıları", "High-performance data structures"))
         );
 
         return panel;
@@ -222,7 +226,7 @@ public class LoginView {
         Label check = new Label("\u2713");
 
         check.setStyle(
-                "-fx-text-fill: #38bdf8;" +
+                "-fx-text-fill: #2dd4bf;" +
                 "-fx-font-size: 17px;" +
                 "-fx-font-weight: bold;"
         );
@@ -246,45 +250,45 @@ public class LoginView {
 
         VBox card = new VBox(15);
 
-        card.setPadding(new Insets(35));
+        card.setPadding(new Insets(36));
         card.setPrefWidth(420);
-        card.setMaxWidth(460);
+        card.setMaxWidth(480);
         card.setAlignment(Pos.CENTER_LEFT);
 
         card.setStyle(
-                "-fx-background-color: #162235;" +
-                "-fx-background-radius: 18;" +
-                "-fx-border-color: #334155;" +
-                "-fx-border-radius: 18;"
+                "-fx-background-color: #ffffff;" +
+                "-fx-background-radius: 0 24 24 0;" +
+                "-fx-border-color: #cbd5e1;" +
+                "-fx-border-radius: 0 24 24 0;"
         );
 
-        Label security = new Label("SECURE STAFF ACCESS");
+        Label security = new Label(UiLanguage.text("GÜVENLİ PERSONEL ERİŞİMİ", "SECURE STAFF ACCESS"));
 
         security.setStyle(
-                "-fx-text-fill: #38bdf8;" +
+                "-fx-text-fill: #0e7490;" +
                 "-fx-font-size: 12px;" +
                 "-fx-font-weight: bold;"
         );
 
-        Label title = new Label("Welcome back");
+        Label title = new Label(UiLanguage.text("Hoş Geldiniz", "Welcome back"));
 
         title.setStyle(
                 "-fx-font-size: 32px;" +
                 "-fx-font-weight: bold;" +
-                "-fx-text-fill: #f8fafc;"
+                "-fx-text-fill: #0f172a;"
         );
 
         Label subtitle = new Label(
-                "Sign in to your hospital account."
+                UiLanguage.text("Hastane hesabınıza giriş yapın.", "Sign in to your hospital account.")
         );
 
         subtitle.setStyle(
-                "-fx-text-fill: #94a3b8;" +
+                "-fx-text-fill: #475569;" +
                 "-fx-font-size: 14px;"
         );
 
         identityField.setPromptText(
-                "11-digit identity number"
+                UiLanguage.text("11 haneli kimlik numarası", "11-digit identity number")
         );
 
         identityField.setTextFormatter(
@@ -303,8 +307,8 @@ public class LoginView {
 
         styleInput(identityField);
 
-        passwordField.setPromptText("Enter your password");
-        visiblePassword.setPromptText("Enter your password");
+        passwordField.setPromptText(UiLanguage.text("Şifrenizi girin", "Enter your password"));
+        visiblePassword.setPromptText(UiLanguage.text("Şifrenizi girin", "Enter your password"));
 
         styleInput(passwordField);
         styleInput(visiblePassword);
@@ -331,7 +335,7 @@ public class LoginView {
         );
 
         showPassword.setStyle(
-                "-fx-text-fill: #94a3b8;" +
+                "-fx-text-fill: #475569;" +
                 "-fx-font-size: 12px;"
         );
 
@@ -340,7 +344,7 @@ public class LoginView {
         loginButton.setDefaultButton(true);
 
         loginButton.setStyle(
-                "-fx-background-color: #2563eb;" +
+                "-fx-background-color: #0891b2;" +
                 "-fx-text-fill: white;" +
                 "-fx-font-size: 15px;" +
                 "-fx-font-weight: bold;" +
@@ -362,8 +366,8 @@ public class LoginView {
         status.setAlignment(Pos.CENTER_LEFT);
 
         Label notice = new Label(
-                "Authorized hospital personnel only.\n" +
-                "Use demonstration accounts only."
+                UiLanguage.text("Yalnızca yetkili hastane personeli.\n", "Authorized hospital personnel only.\n") +
+                UiLanguage.text("Yalnızca örnek hesapları kullanın.", "Use demonstration accounts only.")
         );
 
         notice.setWrapText(true);
@@ -377,12 +381,13 @@ public class LoginView {
                 security,
                 title,
                 subtitle,
-                createLabel("T.C. Identity Number"),
+                createLabel(UiLanguage.text("T.C. Kimlik Numarası", "T.C. Identity Number")),
                 identityField,
-                createLabel("Password"),
+                createLabel(UiLanguage.text("Şifre", "Password")),
                 passwordContainer,
                 showPassword,
                 loginButton,
+                EnrollmentView.registrationButton(),
                 status,
                 notice
         );
@@ -395,7 +400,7 @@ public class LoginView {
         Label label = new Label(text);
 
         label.setStyle(
-                "-fx-text-fill: #e2e8f0;" +
+                "-fx-text-fill: #334155;" +
                 "-fx-font-size: 13px;" +
                 "-fx-font-weight: bold;"
         );
@@ -409,10 +414,10 @@ public class LoginView {
         field.setMaxWidth(Double.MAX_VALUE);
 
         field.setStyle(
-                "-fx-background-color: #0f172a;" +
-                "-fx-text-fill: #f8fafc;" +
+                "-fx-background-color: #f1f5f9;" +
+                "-fx-text-fill: #0f172a;" +
                 "-fx-prompt-text-fill: #64748b;" +
-                "-fx-border-color: #334155;" +
+                "-fx-border-color: #cbd5e1;" +
                 "-fx-border-radius: 8;" +
                 "-fx-background-radius: 8;" +
                 "-fx-font-size: 14px;" +
@@ -428,7 +433,7 @@ public class LoginView {
             return;
         }
 
-        serverLabel.setText("Checking server...");
+        serverLabel.setText(UiLanguage.text("Sunucu kontrol ediliyor...", "Checking server..."));
 
         executor.submit(() -> {
 
@@ -442,8 +447,8 @@ public class LoginView {
 
                 serverLabel.setText(
                         online
-                                ? "\u25CF Server Online"
-                                : "\u25CF Server Offline"
+                                ? UiLanguage.text("● Sunucu çevrimiçi", "● Server Online")
+                                : UiLanguage.text("● Sunucu çevrimdışı", "● Server Offline")
                 );
 
                 serverLabel.setStyle(
@@ -469,7 +474,7 @@ public class LoginView {
         if (!TcKimlikValidator.isValid(identity)) {
 
             showStatus(
-                    "Enter a valid 11-digit identity number.",
+                    UiLanguage.text("Geçerli 11 haneli kimlik numarası girin.", "Enter a valid 11-digit identity number."),
                     false
             );
 
@@ -479,7 +484,7 @@ public class LoginView {
         if (password.isBlank()) {
 
             showStatus(
-                    "Please enter your password.",
+                    UiLanguage.text("Lütfen şifrenizi girin.", "Please enter your password."),
                     false
             );
 
@@ -488,7 +493,7 @@ public class LoginView {
 
         setBusy(true);
 
-        showStatus("Authenticating...", true);
+        showStatus(UiLanguage.text("Kimlik doğrulanıyor...", "Authenticating..."), true);
 
         executor.submit(() -> {
 
@@ -507,7 +512,7 @@ public class LoginView {
                     passwordField.clear();
 
                     showStatus(
-                            "Welcome, " + user.fullName(),
+                            UiLanguage.text("Hoş geldiniz, ", "Welcome, ") + user.fullName(),
                             true
                     );
 
@@ -526,11 +531,11 @@ public class LoginView {
 
                     passwordField.clear();
 
-                    String message = exception.getMessage();
+                    String message = UiFeedback.error(exception);
 
                     showStatus(
                             message == null
-                                    ? "Authentication failed."
+                                    ? UiLanguage.text("Kimlik doğrulama başarısız.", "Authentication failed.")
                                     : message,
                             false
                     );
@@ -548,7 +553,7 @@ public class LoginView {
         statusLabel.setStyle(
                 "-fx-font-size: 12px;" +
                 "-fx-text-fill: " +
-                (success ? "#22c55e;" : "#f87171;")
+                (success ? "#047857;" : "#b91c1c;")
         );
     }
 
@@ -566,7 +571,7 @@ public class LoginView {
         progress.setManaged(value);
 
         loginButton.setText(
-                value ? "Signing in..." : "Secure Sign In"
+                value ? UiLanguage.text("Giriş yapılıyor...", "Signing in...") : UiLanguage.text("Güvenli Giriş", "Secure Sign In")
         );
     }
 

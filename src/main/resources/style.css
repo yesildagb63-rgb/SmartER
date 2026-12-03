@@ -125,3 +125,17 @@
     -fx-text-fill: #cbd5e1;
     -fx-padding: 12px 20px;
 }
+
+/* Workspace navigation only; module styles remain unchanged. */
+.workspace-tabs > .tab-header-area { -fx-pref-height: 0; -fx-max-height: 0; -fx-padding: 0; -fx-opacity: 0; }
+.workspace-tabs > .tab-header-area > .headers-region { -fx-pref-height: 0; -fx-max-height: 0; }
+.workspace-menu { -fx-background-color: #172338; -fx-padding: 12 8 12 8; }
+.navigation-scroll, .navigation-scroll > .viewport { -fx-background-color: #172338; }
+.nav-heading { -fx-text-fill: #a8b8ce; -fx-font-size: 10px; -fx-font-weight: bold; -fx-padding: 12 4 4 4; }
+.nav-item { -fx-background-color: transparent; -fx-text-fill: #e2e8f0; -fx-background-radius: 7; -fx-padding: 10 8; -fx-font-size: 12px; -fx-cursor: hand; }
+.nav-item:hover { -fx-background-color: #293c55; }
+.nav-item:selected { -fx-background-color: #0e7490; -fx-text-fill: white; -fx-font-weight: bold; }
+.nav-collapse { -fx-background-color: #293c55; -fx-padding: 8; -fx-text-fill: white; }
+.registration-scroll, .registration-scroll > .viewport { -fx-background-color: transparent; }
+
+.extra-surface { -fx-background-color: white; -fx-background-radius: 12; }

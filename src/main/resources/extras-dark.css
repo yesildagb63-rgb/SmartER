@@ -1,0 +1,8 @@
+.root-panel, .root-panel .scroll-pane, .root-panel .scroll-pane > .viewport, .root-panel .tab-pane > .tab-content-area { -fx-background-color: #182335; -fx-base: #263449; -fx-background: #182335; -fx-control-inner-background: #263449; -fx-text-background-color: #e2e8f0; }
+.root-panel .label { -fx-text-fill: #e2e8f0; }
+.root-panel .card, .root-panel .table-view, .root-panel .list-view, .root-panel .text-field, .root-panel .combo-box { -fx-background-color: #263449; }
+.root-panel .table-row-cell, .root-panel .list-cell { -fx-background-color: #263449; -fx-text-fill: #e2e8f0; }
+.root-panel .table-row-cell:selected, .root-panel .list-cell:selected { -fx-background-color: #0e7490; }
+
+.root-panel .extra-surface { -fx-background-color: #263449; -fx-background-radius: 12; }
+.root-panel .chart-legend { -fx-background-color: #263449; }

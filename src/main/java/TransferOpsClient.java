@@ -1,0 +1,4 @@
+import java.net.*;import java.net.http.*;import java.time.Duration;import tools.jackson.databind.ObjectMapper;
+final class TransferOpsClient {
+ static <T>T call(String path,Object body,Class<T> type)throws Exception{var token=SessionManager.getToken();if(token==null)throw new IllegalStateException("Sign in again");var json=new ObjectMapper();var b=HttpRequest.newBuilder(URI.create(System.getProperty("smarter.api.url","http://127.0.0.1:8080/api")+"/admin/transfer/"+path)).header("Authorization","Bearer "+token).timeout(Duration.ofSeconds(15));if(body!=null)b.header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)));var r=HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build().send(b.build(),HttpResponse.BodyHandlers.ofString());if(r.statusCode()!=200)throw new java.io.IOException("Transfer HTTP "+r.statusCode());return json.readValue(r.body(),type);}
+}

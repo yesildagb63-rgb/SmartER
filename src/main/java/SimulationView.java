@@ -1,0 +1,21 @@
+import javafx.geometry.Insets;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import javafx.scene.canvas.*;
+import javafx.scene.paint.Color;
+public final class SimulationView extends VBox {
+ private final HospitalSimulation model=HospitalSimulation.demo();
+ private final ComboBox<Integer> hospital=new ComboBox<>();
+ private final Spinner<Integer> beds=new Spinner<>(0,10000,100), occupied=new Spinner<>(0,10000,100), doctors=new Spinner<>(0,1000,8);
+ private final Label result=new Label(), capacity=new Label(), analysis=new Label();
+ private final Canvas graph=new Canvas(650,240);
+ private final int[] x={75,220,410,220,560},y={120,45,45,195,150};
+ public SimulationView(){super(12);setPadding(new Insets(15));getChildren().add(new Label("Hospital network | LOCAL SYNTHETIC SIMULATION"));
+ for(int i=0;i<5;i++)hospital.getItems().add(i);hospital.setConverter(new javafx.util.StringConverter<Integer>(){public String toString(Integer i){return i==null?"":model.hospitals().get(i).name();}public Integer fromString(String s){return null;}});
+ hospital.valueProperty().addListener((o,a,b)->{if(b!=null){var h=model.hospitals().get(b);beds.getValueFactory().setValue(h.beds());occupied.getValueFactory().setValue(h.occupied());doctors.getValueFactory().setValue(h.doctors());}});hospital.getSelectionModel().selectFirst();
+ Button update=new Button("Update capacity"), route=new Button("Find transfer route");update.setOnAction(e->{try{int i=hospital.getValue();model.update(i,new HospitalSimulation.Hospital(model.hospitals().get(i).name(),beds.getValue(),doctors.getValue(),occupied.getValue()));result.setText("Capacity updated");draw(java.util.List.of());}catch(IllegalArgumentException ex){result.setText(ex.getMessage());}});
+ route.setOnAction(e->{var r=model.nearest(hospital.getValue());if(r.isEmpty()){result.setText("No reachable hospital with available bed and doctor");draw(java.util.List.of());}else{var p=r.get();result.setText(p.nodes().stream().map(i->model.hospitals().get(i).name()).collect(java.util.stream.Collectors.joining(" -> "))+" | "+p.minutes()+" simulated minutes");draw(p.nodes());}});
+ capacity.setWrapText(true);result.setWrapText(true);analysis.setWrapText(true);getChildren().addAll(new FlowPane(8,8,new Label("Hospital"),hospital,new Label("Beds"),beds,new Label("Occupied"),occupied,new Label("Doctors"),doctors,update,route),capacity,graph,result,new Separator(),new Label("Disaster simulation | all synthetic arrivals at minute zero; 10 min per treatment"));
+ Spinner<Integer> count=new Spinner<>(1,10000,1000,100), staff=new Spinner<>(1,100,5);Button run=new Button("Compare FIFO vs Min Heap");run.setOnAction(e->{var a=HospitalSimulation.disaster(count.getValue(),staff.getValue(),true);var b=HospitalSimulation.disaster(count.getValue(),staff.getValue(),false);analysis.setText(String.format(java.util.Locale.ROOT,"Critical patient simulated wait: FIFO %.1f min (max %d) | Heap %.1f min (max %d). Both served %d. No real patients affected.",b.averageWait(),b.maxWait(),a.averageWait(),a.maxWait(),a.served()));});getChildren().addAll(new FlowPane(8,8,new Label("Patients"),count,new Label("Doctors"),staff,run),analysis,new Label("Dijkstra: O((V+E) log(E+1)) with lazy heap; adjacency list O(V+E)."));draw(java.util.List.of());}
+ private void draw(java.util.List<Integer> path){var g=graph.getGraphicsContext2D();g.setFill(Color.WHITE);g.fillRect(0,0,650,240);StringBuilder info=new StringBuilder();for(int i=0;i<5;i++){var h=model.hospitals().get(i);info.append(h.name()).append(": ").append(h.available()).append(" free / ").append(h.doctors()).append(" doctors   ");for(var e:model.edges(i)){int j=e.to();if(j<=i)continue;boolean selected=false;for(int k=1;k<path.size();k++)if((path.get(k-1)==i&&path.get(k)==j)||(path.get(k-1)==j&&path.get(k)==i))selected=true;g.setStroke(selected?Color.SEAGREEN:Color.GRAY);g.setLineWidth(selected?4:1);g.strokeLine(x[i],y[i],x[j],y[j]);g.setFill(Color.BLACK);g.fillText(e.minutes()+" min",(x[i]+x[j])/2,(y[i]+y[j])/2-5);}}for(int i=0;i<5;i++){var h=model.hospitals().get(i);g.setFill(h.available()>0&&h.doctors()>0?Color.TEAL:Color.FIREBRICK);g.fillOval(x[i]-13,y[i]-13,26,26);g.setFill(Color.BLACK);g.fillText(h.name(),x[i]-20,y[i]+30);}capacity.setText(info.toString());}
+}

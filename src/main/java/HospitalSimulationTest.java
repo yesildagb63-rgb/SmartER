@@ -1,0 +1,3 @@
+public class HospitalSimulationTest {
+ public static void main(String[] args){var s=HospitalSimulation.demo();var r=s.nearest(0).orElseThrow();if(r.minutes()!=9||!r.nodes().equals(java.util.List.of(0,1,2)))throw new AssertionError("Route");for(int i=1;i<5;i++){var h=s.hospitals().get(i);s.update(i,new HospitalSimulation.Hospital(h.name(),h.beds(),h.doctors(),h.beds()));}if(s.nearest(0).isPresent())throw new AssertionError("Capacity");var a=HospitalSimulation.disaster(1000,5,true);var b=HospitalSimulation.disaster(1000,5,false);if(a.served()!=1000||a.averageWait()>b.averageWait())throw new AssertionError("Queue");System.out.println("PASS: route, capacity, priority comparison");System.out.println(a);System.out.println(b);}
+}

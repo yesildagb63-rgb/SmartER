@@ -16,3 +16,13 @@ Thumbs.db
 *.zip
 server-error.txt
 SmartER_DB_Credential.txt
+
+# Security
+*.pem
+*.key
+*.p12
+*.jks
+*.dump
+*.backup
+secrets.properties
+credentials.json
