@@ -1,0 +1,10 @@
+.git
+.vscode
+target
+web
+*.zip
+.env
+.env.*
+*.log
+SmartER_DB
+SmartER_DB_Credential.txt

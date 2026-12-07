@@ -27,6 +27,7 @@ public class SmartERServer {
     @Bean
     public HospitalManager hospitalManager() {
 
+        DatabaseSchema.initialize();
         return new HospitalManager(true);
     }
 
@@ -46,3 +47,4 @@ public class SmartERServer {
         );
     }
 }
+

@@ -10,6 +10,15 @@ public final class DatabaseManager {
 
     static {
 
+        String url = System.getenv().getOrDefault(
+            "SMARTER_DB_URL",
+            "jdbc:postgresql://localhost:5432/smarter_db"
+        );
+
+        String username = System.getenv().getOrDefault(
+            "SMARTER_DB_USER", "postgres"
+        );
+
         String password = System.getenv("SMARTER_DB_PASSWORD");
 
         if (password == null || password.isBlank()) {
@@ -20,11 +29,8 @@ public final class DatabaseManager {
 
         HikariConfig config = new HikariConfig();
 
-        config.setJdbcUrl(
-            "jdbc:postgresql://localhost:5432/smarter_db"
-        );
-
-        config.setUsername("postgres");
+        config.setJdbcUrl(url);
+        config.setUsername(username);
         config.setPassword(password);
 
         config.setMaximumPoolSize(20);
@@ -44,12 +50,10 @@ public final class DatabaseManager {
 
     public static Connection getConnection()
             throws SQLException {
-
         return dataSource.getConnection();
     }
 
     public static void shutdown() {
-
         if (!dataSource.isClosed()) {
             dataSource.close();
         }
