@@ -1,11 +1,79 @@
-# SmartER 4.0 — educational simulation
-Java 25, Maven, JavaFX, Spring Boot, PostgreSQL. Keep existing launch scripts and secrets. Stop old server and client, extract into project, run `mvn clean compile`, then `Start-SmartER.ps1` and `mvn javafx:run` in separate terminals.
+# SmartER 6.0 – Emergency Management System
 
-## Demo
-Search a province in Smart Transfer; select origin and Auto candidates. Dijkstra ranks up to nine nearby eligible candidates. Optional OSRM road matrix estimates driving time (no live traffic); map remains schematic. Confirm simulated transfer reserves one destination bed atomically and records history; it does not modify actual patient records. Capacity Center saves overrides to PostgreSQL; reload to see changes from other sessions. Disaster Center dry-run distributes synthetic patients, critical first, without modifying capacity. Transfer History refreshes and exports printable HTML (browser Save as PDF).
+SmartER is a hospital emergency management simulation system developed as an individual university project for the Data Structures course.
 
-## Algorithms
-Custom patient min heap insertion/removal O(log n), peek O(1); linked FIFO O(1) enqueue/dequeue; hash table expected O(1), worst O(n); linked list search O(n). TransferNetwork adjacency lists and Java PriorityQueue Dijkstra O((V+E) log E) with lazy duplicate entries, plus path reconstruction and sorting. Complete candidate graph O(V²), V<=10. Auto candidate sorting O(H log H). Disaster allocation O((H+P) log H) upper bound, batches by priority and site. Existing Analytics, PerformanceTest, HashPerformanceTest, LoadTest, OptimizationTest and TransferNetworkTest support comparison; run locally and record actual results, do not invent timings.
+The main purpose of this project is to demonstrate how data structures and algorithms can be used to manage emergency patient records, prioritize patients, and organize hospital operations.
 
-## Limits
-OSM catalog partial and may contain duplicates or nonhospital entries; see OSM-CATALOG-LICENSE.txt. All capacities fictional. No clinical use. No actual patient transfers. Road service optional and may fail; fallback is straight-line, no driving time. Map tiles require internet. Capacity client uses synchronous local HTTP and may briefly block on failures. History limited to latest 500. No multi-instance patient manager guarantee. Full Java 25 Maven/DB/UI integration not tested in author environment. New tables sim_capacity and sim_transfer are created on demand; existing tables untouched.
+## Live Demo
+
+**Web Application:** https://smarter-web-umber.vercel.app/
+
+**GitHub Repository:** https://github.com/yesildagb63-rgb/SmartER
+
+## Features
+
+- Patient registration and management
+- Emergency priority-based patient scheduling
+- Patient history tracking
+- Hospital staff management
+- Hospital capacity management
+- Hospital transfer planning
+- Disaster allocation simulation
+- Dashboard and analytics
+- User authentication and role-based access
+- Desktop and web application support
+
+## Data Structures and Algorithms
+
+SmartER uses different data structures and algorithms to manage information efficiently.
+
+- **Min Heap / Priority Queue:** Organizes patients according to emergency priority.
+- **Linked List:** Stores and manages patient history.
+- **Hash Table:** Provides fast patient record lookup.
+- **Graph:** Represents connections between hospitals.
+- **Dijkstra's Algorithm:** Finds shortest paths for hospital transfer planning.
+
+## Technologies Used
+
+- Java
+- JavaFX
+- Spring Boot
+- Next.js
+- React
+- TypeScript
+- PostgreSQL
+- Maven
+- REST API
+- WebSocket
+- Railway
+- Vercel
+
+## System Architecture
+
+SmartER consists of a desktop application and a web application connected to a centralized backend.
+
+- **Frontend:** Next.js web application and JavaFX desktop application.
+- **Backend:** Spring Boot REST API.
+- **Database:** PostgreSQL.
+- **Cloud Hosting:** Vercel for the web application and Railway for the backend and database.
+
+Both applications communicate with the backend to access shared system data.
+
+## Project Purpose
+
+This project demonstrates the practical use of data structures and algorithms in a hospital emergency management scenario.
+
+It combines academic concepts with modern software development technologies and cloud-based architecture.
+
+**Note:** SmartER is an educational simulation project. It is not intended to replace real hospital management or clinical decision-making systems.
+
+## Developer
+
+**Barış Yeşildağ**
+
+Software Engineering Student  
+Istanbul Atlas University
+
+**Course:** Data Structures  
+**Project Type:** Individual Project  
+**Student ID:** 240504022
